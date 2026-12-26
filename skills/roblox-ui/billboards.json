@@ -1,0 +1,23 @@
+{
+  "billboards": [
+    {
+      "name": "hint",
+      "status": "candidate",
+      "rect": [
+        80,
+        100,
+        150,
+        46
+      ],
+      "distance": 8,
+      "alwaysOnTop": true,
+      "seen": true
+    },
+    {
+      "name": "far",
+      "status": "tooFar",
+      "expected": false,
+      "seen": false
+    }
+  ]
+}

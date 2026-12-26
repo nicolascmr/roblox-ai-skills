@@ -1,0 +1,95 @@
+{
+  "path": [
+    [
+      -15,
+      2,
+      0,
+      0
+    ],
+    [
+      15,
+      2,
+      0,
+      0
+    ]
+  ],
+  "vehicles": [
+    {
+      "name": "light",
+      "size": [
+        4,
+        3,
+        6
+      ]
+    },
+    {
+      "name": "heavy",
+      "size": [
+        6,
+        5,
+        10
+      ],
+      "offsetY": 1
+    }
+  ],
+  "padding": 0,
+  "obstacles": [
+    {
+      "center": [
+        0,
+        3,
+        7
+      ],
+      "size": [
+        2,
+        6,
+        2
+      ],
+      "yaw": 0
+    }
+  ],
+  "blockcasts": [
+    {
+      "vehicle": "light",
+      "segment": 1,
+      "origin": [
+        -15,
+        2,
+        0
+      ],
+      "finish": [
+        15,
+        2,
+        0
+      ],
+      "yaw": 0,
+      "size": [
+        4,
+        3,
+        6
+      ],
+      "hit": false
+    },
+    {
+      "vehicle": "heavy",
+      "segment": 1,
+      "origin": [
+        -15,
+        3,
+        0
+      ],
+      "finish": [
+        15,
+        3,
+        0
+      ],
+      "yaw": 0,
+      "size": [
+        6,
+        5,
+        10
+      ],
+      "hit": false
+    }
+  ]
+}

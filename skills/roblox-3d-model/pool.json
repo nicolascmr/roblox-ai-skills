@@ -1,0 +1,23 @@
+{
+  "sources": [],
+  "runtime": [
+    {
+      "name": "creatures",
+      "instances": 5,
+      "meshParts": 0,
+      "otherParts": 80,
+      "collidable": 0,
+      "activity": {
+        "active": 3,
+        "parked": 2,
+        "unknown": 0,
+        "projected": 3,
+        "visibleEstimate": 2,
+        "compared": 4,
+        "moved": 2,
+        "comparedParts": 64,
+        "movedParts": 18
+      }
+    }
+  ]
+}

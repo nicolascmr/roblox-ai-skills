@@ -30,3 +30,17 @@ La fonction locale [measure.luau](measure.luau) prend un tableau de sélections 
 Relire touchPairs avec le contrôleur. Seuls le chevauchement interne et la taille de la petite cible couverte sont neutralisés. L'extension reste comparée au seuil et aux voisins. Un texte tronqué, une action active derrière une modale et une cible masquée restent à vérifier. Les écarts inférieurs à 0,0001 pixel sont traités comme bruit numérique.
 
 Une entrée sans space reste en ScreenGui. Les BillboardGui et SurfaceGui sont listés dans worldExcluded et exclus du plan et des calculs HUD. Si checked vaut zéro, aucun HUD n'a été mesuré. Vérifier les enseignes et invites par capture et projection selon la caméra, l'occlusion et la distance. Après changement de périphérique, comparer immédiatement le libellé à PreferredInput avant d'ouvrir un autre menu. Sur tactile, vérifier l'aperçu dès la sélection, avant le premier contact avec la scène.
+
+## Visibilité des BillboardGui
+
+`python3 -IB scripts/check.py < billboards.json` analyse un [relevé séparé](../billboards.json) ou le champ billboards d'un contrôle HUD. Dans un test client autorisé, appeler la fonction de [billboards.luau](billboards.luau) sur des références existantes. Fournir des alias sans identité ni texte. Exemple avec un filtre de rayons du projet et le libellé à vérifier.
+
+```luau
+local billboards = probe(workspace, camera, {
+    { key="hint", gui=invite, content=label, params=rayParams },
+}, viewer)
+```
+
+Utiliser la caméra courante et le joueur local comme viewer. Sélectionner au plus 128 invites, après stabilisation du rendu. Le relevé applique les décalages en studs et SizeOffset au rectangle du panneau. En présence de décalages ExtentsOffset ou d'un repère spécifique, fournir center en coordonnées monde incluant tous les décalages 3D. Ne jamais substituer la position locale du bouton à sa projection. rect se lit en pixels du viewport avant insets. [Propriétés BillboardGui](https://create.roblox.com/docs/reference/engine/classes/BillboardGui) et [projection caméra](https://create.roblox.com/docs/reference/engine/classes/Camera#WorldToViewportPoint).
+
+Le rayon central teste un obstacle potentiel si AlwaysOnTop est faux. Choisir les exclusions du jeu et vérifier les pièces transparentes ou non interrogeables. hostHit indique que le rayon atteint le support. rayHit, hostHit, partial, needsCenter, unknownViewer, rayLimit et noLayout demandent une vérification. candidate signifie que le panneau peut être visible. Une capture du même instant permet de compléter seen selon la lisibilité réelle. expected vaut true par défaut. Comparer les désaccords et needsCapture, puis vérifier HUD devant l'invite, texte, distance, occlusion partielle et réception du geste. L'export SVG reste réservé au HUD.

@@ -561,6 +561,128 @@ def audit_scenarios():
     assert test("sfx", s, 1)["coverage"]["bonus"]["gap"] == "no usable variant"
     print("V2.1 audit scenarios OK")
 
+    ui = example("ui", "billboards")
+    assert not test("ui", ui)["needsCapture"]
+    hint = ui["billboards"][0]
+    del hint["seen"]
+    assert test("ui", ui)["needsCapture"] == ["hint"]
+    hint.update(status="rayHit", alwaysOnTop=False)
+    assert "inspect billboard" in str(test("ui", ui, 1))
+    hint.update(status="candidate", seen=False)
+    assert "capture differs from projection" in str(test("ui", ui, 1))
+    ui.update(example("ui", "targets"))
+    assert test("ui", ui, 1)["checked"] == 2
+    hint.update(seen=1)
+    test("ui", ui, 2)
+    hint.update(seen=False, expected=False, status="outside", rect=[-200000, 6, 40, 40])
+    test("ui", ui)
+    hint.update(status="rayHit", alwaysOnTop=True)
+    test("ui", ui, 2)
+
+    m = example("map", "casts")
+    assert test("map", m)["matches"] == 2
+    for angle, dims in [(90, [2, 2, 20]), (-90, [2, 2, 20]), (0, [20, 2, 2])]:
+        start, end = [-15, 0, 0], [15, 0, 0]
+        tangent = dict(
+            size=dims,
+            padding=0,
+            path=[start + [angle], end + [angle]],
+            obstacles=[dict(center=[0, 0, 2], size=[2, 2, 2], yaw=0)],
+            blockcasts=[
+                dict(
+                    vehicle="body",
+                    segment=1,
+                    origin=start,
+                    finish=end,
+                    yaw=angle,
+                    size=dims,
+                    hit=False,
+                )
+            ],
+        )
+        assert test("map", tangent)["matches"] == 1
+    heavy = m["blockcasts"][1]
+    m["obstacles"][0]["center"][2] = 5
+    assert test("map", m, 1)["comparisons"][1]["status"] == "hit mismatch"
+    heavy.update(hit=True, distance=11)
+    assert test("map", m, 1)["matches"] == 2
+    del heavy["distance"]
+    out = test("map", m, 1)
+    assert out["matches"] == 1 and out["hitOnly"] == 1
+    heavy["distance"] = 11.3
+    assert test("map", m, 1)["comparisons"][1]["status"] == "distance mismatch"
+    heavy["size"][1] = 2
+    assert test("map", m, 1)["comparisons"][1]["status"] == "geometry mismatch"
+    heavy["size"][1] = 5
+    m["obstacles"][0]["center"] = [-15, 2, 0]
+    assert test("map", m, 1)["comparisons"][0]["status"] == "initial overlap"
+    m["blockcasts"].append(heavy)
+    test("map", m, 2)
+    m = example("map", "casts")
+    m["blockcasts"] = []
+    assert test("map", m, 1)["matches"] == 0
+    m.update(
+        vehicles=[m["vehicles"][0]],
+        blockcasts=[dict(vehicle="light", segment=1, skip="turn")],
+    )
+    m["path"][1][-1] = 45
+    assert test("map", m, 1)["comparisons"][0]["status"] == "turn"
+
+    p = example("3d-model", "pool")
+    activity = p["runtime"][0]["activity"]
+    assert test("3d-model", p, 0, "inventory")["sampled"]["movedParts"] == 18
+    activity.update(parked=3)
+    test("3d-model", p, 2, "inventory")
+    activity.update(parked=2, visibleEstimate=4)
+    test("3d-model", p, 2, "inventory")
+    activity.update(visibleEstimate=2, movedParts=1)
+    test("3d-model", p, 2, "inventory")
+    activity.update(movedParts=0, moved=0, compared=0, comparedParts=0)
+    assert test("3d-model", p, 0, "inventory")["sampled"]["compared"] == 0
+
+    h = example("game-health", "timed")
+    t = h["trials"][0]
+    assert test("game-health", h, 0, "playtest")["medianCompletionSeconds"] == 28
+    t["timing"]["splits"][-1].update(play=23, intervention=1)
+    test("game-health", h, 2, "playtest")
+    t["timing"]["total"].update(play=23, intervention=1)
+    assert test("game-health", h, 1, "playtest")["eligible"] == 0
+    h["trials"].insert(0, dict(seconds=[4], assisted=False, outcome="stopped"))
+    out = test("game-health", h, 1, "playtest")
+    assert (
+        out["timing"][0]["trial"] == 2
+        and out["excludedInterventions"] == 1
+        and out["eligible"] == 1
+    )
+    t["assisted"] = True
+    out = test("game-health", h, 1, "playtest")
+    assert out["excludedInterventions"] == 0 and out["excludedAssisted"] == 1
+    print("V2.2 audit scenarios OK")
+
+
+def luau_probes(cli):
+    assert cli.is_absolute() and cli.name == "luau"
+    base = ROOT.parent / "tests"
+    run([cli, base / "measurements.luau"])
+    with tempfile.TemporaryDirectory() as work:
+        stub = (base / "engine.luau").read_text()
+        harness = [stub]
+        for key, skill in (
+            ("timer", "game-health"),
+            ("pool", "3d-model"),
+            ("blockcasts", "map"),
+            ("billboards", "ui"),
+        ):
+            src = (
+                ROOT / ("roblox-" + skill) / "references" / (key + ".luau")
+            ).read_text()
+            harness.append(f"local {key} = (function()\n{src}\nend)()")
+        harness.append((base / "probes.luau").read_text())
+        suite = Path(work) / "probes.luau"
+        suite.write_text("\n".join(harness))
+        assert b"V2.2 collectors OK" in run([cli, suite])
+    print("Luau collectors OK")
+
 
 if __name__ == "__main__":
     if not __debug__:
@@ -569,3 +691,5 @@ if __name__ == "__main__":
     exercise()
     regressions()
     audit_scenarios()
+    if "--luau" in sys.argv:
+        luau_probes(Path(sys.argv[sys.argv.index("--luau") + 1]))

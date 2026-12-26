@@ -111,7 +111,69 @@ def touch_pairs(items):
     return pairs, world
 
 
+def billboard_report(samples):
+    results, issues = {}, []
+    hidden = {"disabled", "hidden", "noTarget", "tooFar", "behind", "outside"}
+    uncertain = {
+        "unknownViewer",
+        "needsCenter",
+        "noLayout",
+        "rayLimit",
+        "hostHit",
+        "rayHit",
+        "partial",
+    }
+    for row in rows(samples, 128):
+        name, status = label(row["name"]), label(row["status"])
+        check(
+            name not in results and status in hidden | uncertain | {"candidate"},
+            "billboard",
+        )
+        for key in ("seen", "expected", "alwaysOnTop"):
+            check(key not in row or type(row[key]) is bool, key)
+        check(
+            not row.get("alwaysOnTop")
+            or status not in {"rayHit", "hostHit", "rayLimit"},
+            "inconsistent occlusion",
+        )
+        if "rect" in row:
+            x, y, w, h = row["rect"]
+            number(x, -(10**12))
+            number(y, -(10**12))
+            number(w, 0.001)
+            number(h, 0.001)
+        if "distance" in row:
+            number(row["distance"])
+        seen = row.get("seen")
+        expected = row.get("expected", True)
+        results[name] = dict(status=status, seen=seen, expected=expected)
+        if seen is not None:
+            if seen != expected:
+                issues.append([name, "capture differs from expectation"])
+            if (seen and status in hidden) or (not seen and status == "candidate"):
+                issues.append([name, "capture differs from projection"])
+        elif status in uncertain or (status == "candidate") != expected:
+            issues.append([name, "inspect billboard", status])
+    return dict(
+        billboards=results,
+        issues=issues,
+        needsCapture=[n for n, r in results.items() if r["seen"] is None],
+    )
+
+
 def report(d):
+    if "billboards" not in d:
+        return hud(d)
+    result = billboard_report(d["billboards"])
+    if "items" in d:
+        ui = hud(d)
+        ui["issues"].extend(result.pop("issues"))
+        ui.update(result)
+        return ui
+    return result
+
+
+def hud(d):
     safe = rect(d["safe"])
     gap, minimum = number(d["gap"]), number(d["minTouch"])
     seen, issues, groups = {}, [], {}
@@ -239,6 +301,7 @@ def report(d):
 
 
 def draw(d, result):
+    check("items" in d, "SVG requires HUD elements")
     x, y, w, h = d["safe"]
     flagged = {v for a in result["issues"] for v in a[:2]}
     svg = [

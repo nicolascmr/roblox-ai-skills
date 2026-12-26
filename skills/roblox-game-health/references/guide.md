@@ -20,3 +20,29 @@ Avant une opération Studio, vérifier la cible autorisée, son PlaceId réel et
 3. Noter assisted si une aide a été donnée. Utiliser completed pour toutes les étapes atteintes, stopped pour un arrêt volontaire, interrupted pour une interruption technique ou une pause de mesure. Un parcours après destruction peut se terminer normalement. Vérifier la cause avec le journal du test. Séparer ces scénarios si les étapes diffèrent.
 4. Lancer `python3 -IB scripts/playtest.py < playtest.json`. Les interruptions puis les essais aidés sont exclus séparément. eligible compte les essais restants, stoppedBefore les arrêts juste avant chaque étape. La médiane porte sur les réussites. underTarget compte les réussites strictement sous targetSeconds si fourni, à rapporter à eligible. Une série vide ou sans essai admissible ne permet aucune conclusion.
 5. Rapporter les effectifs et les circonstances. Une simulation n'estime ni la réussite de nouveaux joueurs ni la rétention. Conserver check.py et ses cohortes matures pour la rétention.
+
+## Chronométrage temporaire
+
+`python3 -IB scripts/playtest.py < timed.json` traite les [essais chronométrés](../timed.json) et les anciens essais. Utiliser [timer.luau](timer.luau) en mémoire dans le test local autorisé. Le collecteur ne crée ni script persistant ni connexion. Les étapes sont les mêmes alias que steps. Exécuter les appels aux instants observés dans une seule séance. Un exemple d'observation bornée suit. Remplacer observe par une lecture locale non bloquante renvoyant le nombre d'étapes franchies et la phase courante.
+
+```luau
+local watch = timer(steps) -- démarrer au même signal pour chaque essai
+local marked, deadline = 0, os.clock() + 120
+while marked < #steps and os.clock() < deadline do
+    local reached, state = observe()
+    assert(reached >= marked and reached <= #steps)
+    while marked < reached do
+        marked += 1
+        watch.mark(steps[marked])
+    end
+    if marked < #steps then
+        watch.setPhase(state)
+        task.wait(0.05)
+    end
+end
+local trial = watch.finish(if marked == #steps then "completed" else "interrupted", false)
+```
+
+Conserver uniquement trial dans trials. Si aucune étape n'a été franchie, encoder les deux listes vides seconds et timing.splits comme [] dans le JSON. Utiliser stopped pour un abandon volontaire et assisted=true si une aide a été apportée. La seconde entrée optionnelle du constructeur est une horloge monotone en secondes, utile pour les tests. La première phase est play. Déclarer wait pour les attentes normales du jeu, intervention pour les pauses de mesure ou manipulations du testeur. Horodater chaque transition, y compris le retour à play. Relever les latences de pilotage séparément si elles ne sont pas observables.
+
+Chaque split cumule les trois durées jusqu'à l'étape. Leur somme doit égaler seconds. La fin d'un succès correspond à la dernière étape. Pour un arrêt, total inclut aussi le temps depuis cette étape. Les interruptions, aides et interventions positives sont exclues une seule fois du parcours de référence. Les attentes du jeu restent dans le temps total. Le tableau timing rapporte aussi les essais exclus. Décrire le signal de départ et la fréquence de mesure. Le collecteur n'infère pas les causes d'attente.

@@ -20,3 +20,15 @@ Avant une opération Studio, vérifier la cible autorisée, son PlaceId réel et
 `python3 -IB scripts/check.py < vehicles.json` compare de 1 à 24 [gabarits](../vehicles.json) nommés sur le même trajet. Remplacer size à la racine par vehicles. Chaque entrée donne name unique, size, éventuellement padding et offsetY ajouté à chaque position du centre. Pour conserver la même garde au sol, décaler de la moitié de la différence de hauteur si les centres sont symétriques. Mesurer les volumes qui collisionnent réellement. Inclure gabarit initial, maximal et asymétrique si pertinent. Une translation latérale ou un pivot différent exige un autre trajet.
 
 Le rapport vehicles conserve les diagnostics complets de chaque gabarit. issues à la racine liste ceux en défaut. Le budget de 500 000 tests de balayage est réparti entre les gabarits. Les rayons sont fixes dans le monde. Le plan global devient rouge si un diagnostic existe. Pour isoler un résultat, relancer avec un seul gabarit.
+
+## Comparaison automatique avec Studio
+
+`python3 -IB scripts/check.py < casts.json` compare le champ blockcasts au calcul des volumes balayés. Partir du [même scénario](../casts.json) pour les deux mesures. Dans une session autorisée, la fonction de [blockcasts.luau](blockcasts.luau) renvoie la liste à joindre au JSON.
+
+```luau
+local blockcasts = collect(workspace, spec, rayParams)
+```
+
+spec contient path et padding avec size (alias body) ou vehicles. Fournir des RaycastParams dont la sélection, le groupe, la politique de collision et les dimensions sans marge additionnelle correspondent aux obstacles mesurés. Conserver le même instant et le même côté client ou serveur. Pour une route, limiter le produit segments × gabarits à 500. Un segment est numéroté à partir de 1 dans comparisons. Les indices historiques de issues pour les poses restent basés sur zéro.
+
+Le contrôle compare origine, arrivée, lacet, taille avec marge, présence d'un impact et distance du premier impact (distanceTolerance en studs, 0,05 par défaut). Un match peut confirmer une collision réelle, qui reste signalée dans issues. Un relevé historique avec hit=true sans distance peut confirmer la présence du contact uniquement. Il apparaît dans hitOnly et reste exclu de matches. Une rotation, une pose stationnaire, un chevauchement initial, une mesure absente ou hors limites restent sans validation. Découper les translations de plus de 1 024 studs, respecter 512 studs par dimension et tester séparément les poses des virages. Une tangence ou une géométrie non rectangulaire peut expliquer un écart. Vérifier le [contrat de Blockcast](https://create.roblox.com/docs/reference/engine/classes/WorldRoot#Blockcast).

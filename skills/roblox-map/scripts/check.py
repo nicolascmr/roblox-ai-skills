@@ -116,6 +116,8 @@ class Box:
     def _basis(self):
         r = math.radians(self.yaw)
         c, s = math.cos(r), math.sin(r)
+        if self.axis_aligned:
+            c, s = round(c), round(s)
         # right, up, forward in world space
         return ((c, 0.0, -s), (0.0, 1.0, 0.0), (s, 0.0, c))
 
@@ -282,7 +284,7 @@ def sweep(a, end, b):
         offset = vdot(vsub(a.centre, b.centre), axis)
         delta = vdot(vsub(end, a.centre), axis)
         if abs(delta) < 1e-10:
-            if abs(offset) >= radius:
+            if abs(offset) >= radius - 1e-10:
                 return None
             continue
         t1, t2 = sorted(((-radius - offset) / delta, (radius - offset) / delta))
@@ -305,7 +307,98 @@ def blocks(d):
     ]
 
 
+def compare_casts(d, result):
+    fleet = d.get("vehicles", [dict(name="body", size=d.get("size"))])
+    path = d["path"]
+    check(len(path) >= 2 and len(fleet) * (len(path) - 1) <= 500, "split casts")
+    samples = {}
+    for row in [] if d["blockcasts"] == [] else rows(d["blockcasts"]):
+        key = (label(row["vehicle"]), count(row["segment"], 1, len(path) - 1))
+        check(key not in samples, "duplicate cast")
+        samples[key] = row
+    obstacles = blocks(d)
+    tolerance = number(d.get("distanceTolerance", 0.05), 0, 1024)
+    comparisons = []
+    for vehicle in fleet:
+        name = vehicle["name"]
+        pad = vehicle.get("padding", d.get("padding"))
+        width, height, depth = vehicle["size"]
+        dims = (width + 2 * pad, height, depth + 2 * pad)
+        dy = vehicle.get("offsetY", 0)
+        for i, (a, b) in enumerate(zip(path, path[1:]), 1):
+            start = (a[0], a[1] + dy, a[2])
+            end = (b[0], b[1] + dy, b[2])
+            car = Box(name, start, dims, a[3])
+            length = vdist(start, end)
+            row = samples.pop((name, i), None)
+            record = dict(vehicle=name, segment=i)
+            if row is None:
+                status = "missing"
+            elif "skip" in row:
+                check(
+                    row["skip"] in ("turn", "stationary", "limit")
+                    and "hit" not in row
+                    and "distance" not in row,
+                    "skip",
+                )
+                status = row["skip"]
+            elif (a[3] - b[3]) % 360 or length == 0 or length > 1024 or max(dims) > 512:
+                status = "unsupported"
+            elif abs(number(row["yaw"], -360, 360) - a[3]) > 1e-5 or any(
+                vdist(vector(row[k]), value) > 1e-4
+                for k, value in (("origin", start), ("finish", end), ("size", dims))
+            ):
+                status = "geometry mismatch"
+            elif any(boxes_overlap(car, block) for block in obstacles):
+                status = "initial overlap"
+            else:
+                check(
+                    type(row["hit"]) is bool and (row["hit"] or "distance" not in row),
+                    "hit and distance",
+                )
+                actual = (
+                    number(row["distance"], 0, length + 0.001)
+                    if "distance" in row
+                    else None
+                )
+                expected = min(
+                    (
+                        hit[0] * length
+                        for block in obstacles
+                        if (hit := sweep(car, end, block))
+                    ),
+                    default=None,
+                )
+                record.update(
+                    geometryDistance=expected,
+                    engineDistance=actual,
+                    engineHit=row["hit"],
+                )
+                if (expected is not None) != row["hit"]:
+                    status = "hit mismatch"
+                elif row["hit"] and actual is None:
+                    status = "hit only"
+                elif expected is not None and abs(expected - actual) > tolerance:
+                    status = "distance mismatch"
+                else:
+                    status = "match"
+            comparisons.append(dict(record, status=status))
+            if status != "match":
+                result["issues"].append(["blockcast", name, i, status])
+    check(not samples, "unknown vehicle")
+    result["comparisons"] = comparisons
+    result["matches"] = sum(c["status"] == "match" for c in comparisons)
+    result["hitOnly"] = sum(c["status"] == "hit only" for c in comparisons)
+
+
 def report(d):
+    result = geometry(d)
+    if "blockcasts" in d:
+        compare_casts(d, result)
+    return result
+
+
+def geometry(d):
     if "vehicles" not in d:
         return route(d, 500000)
     check("size" not in d, "choose size or vehicles")

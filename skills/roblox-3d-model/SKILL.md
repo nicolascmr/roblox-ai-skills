@@ -1,9 +1,9 @@
 ---
 name: roblox-3d-model
-description: "Modélisation Blender pour Roblox, contrôle GLB et comparaison des sources aux instances du jeu."
+description: "Modélisation Roblox, contrôle GLB et inventaire 3D des réserves, modèles actifs, visibles et déplacés."
 ---
 
-Applique les consignes du jeu et docs/ROBLOX_SKILLS.md si présent. Pour les dimensions et la topologie, lis la géométrie avec NumPy. Le contrôle glb.py sans dépendance ne lit que les métadonnées. Génération facultative en processus Blender séparé. Pour comparer sources et scène, utilise scripts/inventory.py et le relevé Luau du guide.
+Applique les consignes du jeu et docs/ROBLOX_SKILLS.md si présent. Pour les dimensions et la topologie, lis la géométrie avec NumPy. Le contrôle glb.py sans dépendance ne lit que les métadonnées. Génération facultative en processus Blender séparé. Pour comparer sources et scène, utilise scripts/inventory.py et le relevé Luau du guide. Pour les réserves, compare deux échantillons avec pool.luau.
 
 Contrôle facultatif depuis le dossier du skill
 

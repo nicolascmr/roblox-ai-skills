@@ -33,3 +33,20 @@ Avant une opération Studio, vérifier la cible autorisée, son PlaceId réel et
 Associer source manuellement après vérification du registre et de la fabrique. meshParts, otherParts et collidable sont des totaux observés par famille, instances le nombre de racines. primitives désigne ici les BasePart hors MeshPart, vérifier séparément les formes spéciales et les LOD. expected peut valoir primitives, mesh ou mixed. limits porte sur les quatre compteurs mesurés.
 
 Activer verifiedImport uniquement si chaque racine correspond exactement à un exemplaire importé du GLB. Scinder les familles hétérogènes. Une reconstruction Luau garde une estimation nulle au sens JSON (null), même si le GLB est associé. sourceOnly inventorie les fichiers sans association. verifiedImportSourceTriangles est une projection des seules sources confirmées. Mesurer le rendu et le coût mobile dans le moteur.
+
+## Réserves et activité
+
+`python3 -IB scripts/inventory.py < pool.json` accepte les [compteurs facultatifs](../pool.json) de [pool.luau](pool.luau). Sélectionner sur le client des familles de racines disjointes comme pour inventory.luau. Prendre deux relevés de la même sélection, sans modifier la scène.
+
+```luau
+local options = {world=workspace, camera=camera, params=rayParams, stateOf=readState}
+local _, previous = sample(selection, options)
+task.wait(0.25)
+local runtime, current = sample(selection, options, previous)
+```
+
+readState(root) lit le registre du jeu et renvoie active, parked ou unknown. Une position hors écran ou un modèle immobile ne prouve pas qu'il est stationné. Garder les instantanés previous et current en mémoire durant la comparaison uniquement. Transmettre seulement runtime. sampled cumule les familles mesurées. Les compteurs d'état partitionnent les racines. Les autres axes peuvent se recouper.
+
+- projected compte les modèles dont au moins un centre de pièce non totalement transparente est dans le champ. visibleEstimate demande en plus un rayon libre ou atteignant cette pièce. Vérifier le résultat par capture, notamment pour le streaming, les grandes pièces, les filtres de rayons et les obstacles transparents.
+- compared et comparedParts dénombrent les racines et pièces retrouvées par identité dans les deux relevés. moved et movedParts signalent une translation ou rotation relative au-delà de studs (0,001) ou degrees (0,1). Une pièce nouvelle ne crée aucun déplacement fictif. Une rotation d'un membre suffit pour son modèle. Un aller-retour entre deux captures peut échapper au relevé.
+- Fractionner au-delà de 500 familles, 2 000 racines, 50 000 pièces ou 2 048 rayons. Écarter les sondes au-delà de 15 000 studs. Mesurer les performances à part afin de ne pas confondre le coût du relevé et celui du jeu.

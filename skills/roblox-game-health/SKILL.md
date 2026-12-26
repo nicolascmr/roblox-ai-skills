@@ -1,9 +1,9 @@
 ---
 name: roblox-game-health
-description: "Playtests Roblox hors production, conversion, rétention, cohortes, Wilson, abandons et économie."
+description: "Playtests Roblox anonymes, temps de jeu, attentes et interventions, conversion, rétention et cohortes."
 ---
 
-Applique les consignes du jeu et docs/ROBLOX_SKILLS.md si présent. N’utilise ni profils ni clés. Fixe l’horizon et la dernière journée complète avant de comparer deux périodes. Sans télémétrie, utilise scripts/playtest.py pour les observations anonymes, séparées des cohortes.
+Applique les consignes du jeu et docs/ROBLOX_SKILLS.md si présent. N’utilise ni profils ni clés. Fixe l’horizon et la dernière journée complète avant de comparer deux périodes. Sans télémétrie, utilise scripts/playtest.py pour les observations anonymes, séparées des cohortes. Pour un chronométrage temporaire séparant les phases, utilise timer.luau.
 
 Contrôle facultatif depuis le dossier du skill
 

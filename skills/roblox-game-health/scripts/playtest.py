@@ -26,6 +26,26 @@ def label(s):
     return s
 
 
+def timing(trial, outcome, times):
+    phases = ("play", "wait", "intervention")
+    obj = trial["timing"]
+    check(set(obj) == {"splits", "total"}, "timing fields")
+    splits = obj["splits"]
+    check(type(splits) is list and len(splits) == len(times), "split count")
+    prev = dict.fromkeys(phases, 0)
+    for i, split in enumerate(splits + [obj["total"]]):
+        check(set(split) == set(phases), "phase fields")
+        for key in phases:
+            number(split[key], prev[key], 86400)
+        total = number(sum(split.values()), 0, 86400)
+        if i < len(times):
+            check(abs(total - times[i]) <= 1e-5, "split must balance")
+        elif outcome == "completed":
+            check(abs(total - times[-1]) <= 1e-5, "total must end at last step")
+        prev = split
+    return dict(**prev, wall=total)
+
+
 def report(d):
     check(
         set(d) <= {"mode", "format", "steps", "trials", "targetSeconds"},
@@ -41,10 +61,12 @@ def report(d):
     reached = [0] * len(steps)
     assisted = interrupted = complete = 0
     elapsed = []
+    timed = []
     issues = []
-    for trial in trials:
+    interventions = 0
+    for index, trial in enumerate(trials, 1):
         check(
-            set(trial) == {"seconds", "assisted", "outcome"},
+            set(trial) - {"timing"} == {"seconds", "assisted", "outcome"},
             "anonymous observations only",
         )
         outcome = trial["outcome"]
@@ -59,18 +81,31 @@ def report(d):
             (len(times) == len(steps)) == (outcome == "completed"),
             "completion mismatch",
         )
+        if "timing" in trial:
+            durations = timing(trial, outcome, times)
+            included = (
+                outcome != "interrupted"
+                and not trial["assisted"]
+                and durations["intervention"] == 0
+            )
+            timed.append(
+                dict(trial=index, outcome=outcome, included=included, **durations)
+            )
         if outcome == "interrupted":
             interrupted += 1
             continue
         if trial["assisted"]:
             assisted += 1
             continue
+        if "timing" in trial and durations["intervention"] > 0:
+            interventions += 1
+            continue
         for i in range(len(times)):
             reached[i] += 1
         if outcome == "completed":
             complete += 1
             elapsed.append(times[-1])
-    eligible = len(trials) - assisted - interrupted
+    eligible = len(trials) - assisted - interrupted - interventions
     if not eligible:
         issues.append("no uninterrupted unassisted trials")
     funnel = []
@@ -90,6 +125,8 @@ def report(d):
         funnel=funnel,
         issues=issues,
     )
+    if timed:
+        result.update(timing=timed, excludedInterventions=interventions)
     if complete:
         result["medianCompletionSeconds"] = (
             elapsed[complete // 2] + elapsed[(complete - 1) // 2]

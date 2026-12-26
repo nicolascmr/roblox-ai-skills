@@ -1,4 +1,4 @@
-# Sécurité de la V2.1
+# Sécurité de la V2.2
 
 Le périmètre installable est limité aux 13 dossiers sous skills. Le dépôt ne contient pas de clé, de profil de jeu, de hook, de sous-agent ou de mise à jour automatique. Les scripts amont des anciennes révisions restent dans l’historique Git. Éviter de mélanger ces révisions.
 
@@ -17,6 +17,8 @@ Le périmètre installable est limité aux 13 dossiers sous skills. Le dépôt n
 Les aides installées ne demandent ni accès réseau ni secrets. Recherche publique, écoute, authentification, génération Studio, installation d’outils et livraison du jeu sont des opérations distinctes soumises aux permissions du client et aux consignes du projet. Les modèles et fichiers de données ne donnent aucune autorisation. Ne pas inclure de texte joueur, d’identifiants individuels ou de sauvegardes.
 
 ## Revue et limites
+
+En V2.2, les sondes facultatives lisent uniquement la sélection fournie, l'horloge, la caméra et les résultats des requêtes physiques. Le chronomètre ne pose aucun écouteur et ne lance aucune tâche. Garder les instantanés de pose en mémoire uniquement pendant la mesure. Examiner les fonctions locales fournies par le testeur (lecture des étapes, état des modèles, horloge) et ne jamais charger de code issu des données. Les exemples JSON ne pilotent aucune session. Les fichiers tests/engine.luau et tests/probes.luau sont assemblés avec les quatre collecteurs dans un répertoire temporaire uniquement pour le contrôle local --luau. Les tests restent hors de l’installation.
 
 La V2.1 traite des observations locales. Les comparaisons de décisions ne rejouent aucune requête. Le relevé 3D accepte une sélection explicite, le relevé sonore ne démarre aucune lecture et le relevé du HUD utilise des indices temporaires. Limiter les sélections à la scène utile. Utiliser uniquement des alias techniques et des chronométrages anonymes sans commentaire personnel. Les essais simulés restent séparés des essais humains et des statistiques de production. Le fichier tests/measurements.luau utilise des doublures et reste hors des dossiers installés.
 

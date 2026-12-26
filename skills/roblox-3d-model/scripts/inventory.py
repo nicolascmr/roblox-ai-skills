@@ -31,6 +31,41 @@ def label(s):
     return s
 
 
+def activity(data, roots, parts):
+    fields = {
+        "active",
+        "parked",
+        "unknown",
+        "projected",
+        "visibleEstimate",
+        "compared",
+        "moved",
+        "comparedParts",
+        "movedParts",
+    }
+    check(set(data) == fields, "activity fields")
+    for k in fields:
+        count(data[k], 0, parts if k.endswith("Parts") else roots)
+    check(data["active"] + data["parked"] + data["unknown"] == roots, "pool states")
+    check(data["visibleEstimate"] <= data["projected"], "visibility")
+    check(
+        data["moved"] <= data["compared"] <= data["comparedParts"]
+        and data["moved"] <= data["movedParts"] <= data["comparedParts"],
+        "movement",
+    )
+    check(
+        bool(data["compared"]) == bool(data["comparedParts"])
+        and bool(data["moved"]) == bool(data["movedParts"]),
+        "movement counts",
+    )
+    check(
+        data["comparedParts"] - data["movedParts"] >= data["compared"] - data["moved"]
+        and parts - data["comparedParts"] >= roots - data["compared"],
+        "movement coverage",
+    )
+    return data
+
+
 def report(d):
     sources = {}
     check(d["sources"] or d["runtime"], "empty inventory")
@@ -43,6 +78,7 @@ def report(d):
     mapped = set()
     totals = {"instances": 0, "meshParts": 0, "otherParts": 0, "collidable": 0}
     projected = 0
+    sampled = {}
     check(type(d["runtime"]) is list and len(d["runtime"]) <= 500, "runtime")
     for item in d["runtime"]:
         name = label(item["name"])
@@ -85,12 +121,20 @@ def report(d):
             sourceTriangleEstimate=estimate,
             **counts,
         )
+        if "activity" in item:
+            data = activity(item["activity"], counts["instances"], mesh + other)
+            results[name]["activity"] = data
+            for key, value in dict(
+                data, instances=counts["instances"], parts=mesh + other
+            ).items():
+                sampled[key] = sampled.get(key, 0) + value
     for k, v in d.get("limits", {}).items():
         check(k in totals, "runtime budget")
         if totals[k] > count(v):
             issues.append([k, "runtime budget exceeded"])
     return dict(
         runtime=results,
+        sampled=sampled,
         totals=totals,
         sourceOnly=sorted(set(sources) - mapped),
         verifiedImportSourceTriangles=projected,

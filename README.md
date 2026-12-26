@@ -1,6 +1,17 @@
-# Roblox V2.1 • Codex et Claude Code
+# Roblox V2.2 • Codex et Claude Code
 
 Treize skills en français pour plusieurs jeux, avec des contrôles locaux sans clé ni service distant. Adaptation de [SyphoDev](https://www.youtube.com/@SyphoDev) à partir de [roblox-ai-skills, cf6891a](https://github.com/SyphoDev-yt/roblox-ai-skills/tree/cf6891a952c9dff7c6d102fc4fcedac8947bb90c). Voir [licence](LICENSE.txt), [mentions tierces](THIRD_PARTY_NOTICES.txt) et [périmètre de sécurité](SECURITY.md).
+
+## V2.2 · comparer calcul et observation
+
+Quatre collecteurs Luau facultatifs fonctionnent en mémoire dans un test autorisé. Les contrôles Python restent hors ligne. Les exemples ci-dessous utilisent des données synthétiques depuis le dossier du skill. Les commandes V2 et V2.1 restent disponibles.
+
+| Guide | Mesure | Essai local |
+|---|---|---|
+| [Interface](skills/roblox-ui/references/guide.md) | Projection, distance, occlusion et lisibilité observée des BillboardGui | `python3 -IB scripts/check.py < billboards.json` |
+| [Trajectoires](skills/roblox-map/references/guide.md) | Volumes géométriques et Blockcast pour chaque véhicule et segment | `python3 -IB scripts/check.py < casts.json` |
+| [Playtest](skills/roblox-game-health/references/guide.md) | Temps de jeu, attentes et interventions par étape | `python3 -IB scripts/playtest.py < timed.json` |
+| [Inventaire](skills/roblox-3d-model/references/guide.md) | Activité, stationnement, visibilité estimée et déplacements des réserves | `python3 -IB scripts/inventory.py < pool.json` |
 
 ## V2.1 · contrôles à la demande
 
@@ -50,7 +61,7 @@ Ouvrir preview.html dans un navigateur local avec ses scripts et sa feuille de s
 
 ## Vérification
 
-Depuis la racine d’une révision revue, lancer `python3 -IB verify.py`. Ajouter --extras avec NumPy et Pillow. Ajouter --compiler suivi du chemin absolu de luau-compile pour vérifier les sept sources générées et fournies. Pour tester les trois collecteurs avec des doublures hors Studio, lancer `luau tests/measurements.luau` avec le CLI Luau. Blender et l’affichage du navigateur sont des tests distincts. Aucune dépendance n’est installée par ces commandes.
+Depuis la racine d’une révision revue, lancer `python3 -IB verify.py`. Ajouter --extras avec NumPy et Pillow. Ajouter --compiler suivi du chemin absolu de luau-compile pour vérifier les onze sources générées et fournies. Avec --luau suivi du chemin absolu du CLI luau, les sept collecteurs sont exécutés sur des doublures hors Studio. Blender, Studio et l’affichage du navigateur sont des tests distincts. Aucune dépendance n’est installée par ces commandes.
 
 ## Installation globale sur macOS ou Linux
 

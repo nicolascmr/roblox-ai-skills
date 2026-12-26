@@ -1,0 +1,45 @@
+{
+  "mode": "simulation",
+  "format": "desktop",
+  "steps": [
+    "start",
+    "collect",
+    "return"
+  ],
+  "targetSeconds": 40,
+  "trials": [
+    {
+      "seconds": [
+        4,
+        15,
+        28
+      ],
+      "assisted": false,
+      "outcome": "completed",
+      "timing": {
+        "splits": [
+          {
+            "play": 4,
+            "wait": 0,
+            "intervention": 0
+          },
+          {
+            "play": 11,
+            "wait": 4,
+            "intervention": 0
+          },
+          {
+            "play": 24,
+            "wait": 4,
+            "intervention": 0
+          }
+        ],
+        "total": {
+          "play": 24,
+          "wait": 4,
+          "intervention": 0
+        }
+      }
+    }
+  ]
+}
