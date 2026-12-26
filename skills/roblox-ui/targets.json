@@ -1,0 +1,46 @@
+{
+  "safe": [
+    0,
+    0,
+    500,
+    280
+  ],
+  "gap": 4,
+  "minTouch": 44,
+  "items": [
+    {
+      "name": "button",
+      "rect": [
+        405,
+        28,
+        25,
+        25
+      ],
+      "touch": true,
+      "parent": 1
+    },
+    {
+      "name": "hit",
+      "rect": [
+        375,
+        14,
+        80,
+        54
+      ],
+      "touch": true,
+      "parent": 1,
+      "touchArea": true
+    },
+    {
+      "name": "prompt",
+      "space": "BillboardGui",
+      "rect": [
+        0,
+        0,
+        30,
+        18
+      ],
+      "touch": true
+    }
+  ]
+}

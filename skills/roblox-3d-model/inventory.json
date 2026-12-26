@@ -1,0 +1,39 @@
+{
+  "sources": [
+    {
+      "name": "tree",
+      "triangles": 450
+    },
+    {
+      "name": "robot",
+      "triangles": 1800
+    },
+    {
+      "name": "draft",
+      "triangles": 3000
+    }
+  ],
+  "runtime": [
+    {
+      "name": "trees",
+      "instances": 3,
+      "meshParts": 6,
+      "otherParts": 0,
+      "collidable": 0,
+      "source": "tree",
+      "verifiedImport": true
+    },
+    {
+      "name": "robots",
+      "instances": 5,
+      "meshParts": 0,
+      "otherParts": 60,
+      "collidable": 0,
+      "source": "robot",
+      "expected": "primitives"
+    }
+  ],
+  "limits": {
+    "otherParts": 90
+  }
+}

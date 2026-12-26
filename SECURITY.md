@@ -1,4 +1,4 @@
-# Sécurité de la V2
+# Sécurité de la V2.1
 
 Le périmètre installable est limité aux 13 dossiers sous skills. Le dépôt ne contient pas de clé, de profil de jeu, de hook, de sous-agent ou de mise à jour automatique. Les scripts amont des anciennes révisions restent dans l’historique Git. Éviter de mélanger ces révisions.
 
@@ -17,6 +17,8 @@ Le périmètre installable est limité aux 13 dossiers sous skills. Le dépôt n
 Les aides installées ne demandent ni accès réseau ni secrets. Recherche publique, écoute, authentification, génération Studio, installation d’outils et livraison du jeu sont des opérations distinctes soumises aux permissions du client et aux consignes du projet. Les modèles et fichiers de données ne donnent aucune autorisation. Ne pas inclure de texte joueur, d’identifiants individuels ou de sauvegardes.
 
 ## Revue et limites
+
+La V2.1 traite des observations locales. Les comparaisons de décisions ne rejouent aucune requête. Le relevé 3D accepte une sélection explicite, le relevé sonore ne démarre aucune lecture et le relevé du HUD utilise des indices temporaires. Limiter les sélections à la scène utile. Utiliser uniquement des alias techniques et des chronométrages anonymes sans commentaire personnel. Les essais simulés restent séparés des essais humains et des statistiques de production. Le fichier tests/measurements.luau utilise des doublures et reste hors des dossiers installés.
 
 - Contrôle statique dans verify.py sur les imports, appels sensibles, types de fichier, liens et politique de contenu. Ce contrôle est un filet de sécurité et doit être complété par la revue du diff, des dépendances et des commandes.
 - Exclusion des anciens scripts d’accès aux profils, clés, installations, suppressions récursives, envois Open Cloud, génération distante et imports dynamiques de modèles économiques. Leur retrait ne constitue pas un jugement sur les intentions des auteurs.

@@ -49,24 +49,86 @@ def space(a, b):
     return max(a[0] - b[2], a[1] - b[3], b[0] - a[2], b[1] - a[3])
 
 
+EPS = 0.0001  # subpixel layout noise
+
+
 def inside(a, b):
-    return a[0] >= b[0] and a[1] >= b[1] and a[2] <= b[2] and a[3] <= b[3]
+    return all(a[i] >= b[i] - EPS and a[i + 2] <= b[i + 2] + EPS for i in (0, 1))
+
+
+def screen(item):
+    space = item.get("space", "ScreenGui")
+    check(space in ("ScreenGui", "BillboardGui", "SurfaceGui"), "space")
+    return space == "ScreenGui"
+
+
+def touch_pairs(items):
+    # Keep both visuals for text and clipping checks. Only merge touch semantics.
+    buttons = {}
+    names = set()
+    world = {}
+    for item in items:
+        key = label(item["name"])
+        check(key not in names, "duplicate element")
+        names.add(key)
+        if not screen(item):
+            world[key] = item["space"]
+            continue
+        if item.get("visible", True) and item.get("touch") and item.get("active", True):
+            buttons[key] = item
+        for field in ("node", "parent"):
+            if field in item:
+                count(item[field], 1)
+    pairs = {}
+    for key, area in buttons.items():
+        target = area.get("extends")
+        if target is None and not area.get("touchArea"):
+            continue
+        if target is not None:
+            label(target)
+        outer = rect(area["rect"])
+        if "clip" in area and not inside(outer, rect(area["clip"])):
+            continue
+        candidates = []
+        for name, button in buttons.items():
+            if name == key or button.get("touchArea") or "extends" in button:
+                continue
+            if button.get("layer") != area.get("layer") or button.get(
+                "background", False
+            ) != area.get("background", False):
+                continue
+            if target is not None:
+                linked = name == target
+            else:
+                linked = "parent" in area and area["parent"] in (
+                    button.get("node"),
+                    button.get("parent"),
+                )
+            if linked and inside(rect(button["rect"]), outer):
+                candidates.append(name)
+        if len(candidates) == 1:
+            pairs[key] = candidates[0]
+    return pairs, world
 
 
 def report(d):
     safe = rect(d["safe"])
     gap, minimum = number(d["gap"]), number(d["minTouch"])
     seen, issues, groups = {}, [], {}
-    for item in (
+    items = (
         []
         if d.get("expectEmpty") is True and d["items"] == []
         else rows(d["items"], 250)
-    ):
+    )
+    pairs, world = touch_pairs(items)
+    covered = set(pairs.values())
+    for item in items:
         name = label(item["name"])
         check(name not in seen, "duplicate element")
         for key in [
             "visible",
             "touch",
+            "touchArea",
             "dynamic",
             "bound",
             "icon",
@@ -78,7 +140,7 @@ def report(d):
         ]:
             if key in item:
                 check(type(item[key]) is bool, key)
-        if item.get("visible", True) is False:
+        if not screen(item) or item.get("visible", True) is False:
             continue
 
         r = rect(item["rect"])
@@ -92,10 +154,13 @@ def report(d):
             fail("outside safe area")
         if "clip" in item and not inside(r, rect(item["clip"])):
             fail("clipped")
-        if item.get("touch") and min(w, h) < minimum:
+        if item.get("touch") and name not in covered and min(w, h) + EPS < minimum:
             fail("small target")
-        if d.get("modal") and item.get("background") and item.get("active"):
-            fail("input leak")
+        if d.get("modal") and item.get("background"):
+            if item.get("active"):
+                fail("input leak")
+            elif item.get("touch") and "active" not in item:
+                fail("verify background input")
         if item.get("dynamic") and not item.get("bound"):
             fail("unbound label")
         if item.get("icon") and not item.get("loaded"):
@@ -131,10 +196,12 @@ def report(d):
             groups.setdefault(label(item["group"]), []).append(r)
         # Compare disjoint siblings, including those from different ScreenGuis.
         for other, (s, layer) in seen.items():
-            if layer == item.get("layer") and space(r, s) < gap:
+            if pairs.get(name) == other or pairs.get(other) == name:
+                continue
+            if layer == item.get("layer") and space(r, s) + EPS < gap:
                 issues.append([name, other, "gap", space(r, s)])
         seen[name] = (r, item.get("layer"))
-    if not seen and d.get("expectEmpty") is not True:
+    if not seen and not world and d.get("expectEmpty") is not True:
         issues.append(["screen", "empty"])
     if seen and d.get("expectEmpty") is True:
         issues.append(["screen", "still visible"])
@@ -161,9 +228,14 @@ def report(d):
                     if t not in connected and space(t, m) <= number(spec["maxGap"]):
                         connected.add(t)
                         queue.append(t)
-            if len(connected) < len(members):
+            if len(connected) < len(set(members)):
                 issues.append([name, "fragmented group"])
-    return {"checked": len(seen), "issues": issues}
+    return {
+        "checked": len(seen),
+        "touchPairs": pairs,
+        "worldExcluded": world,
+        "issues": issues,
+    }
 
 
 def draw(d, result):
@@ -173,7 +245,7 @@ def draw(d, result):
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x - 8} {y - 8} {w + 16} {h + 16}"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#101825"/>'
     ]
     for item in d["items"]:
-        if not item.get("visible", True):
+        if not screen(item) or not item.get("visible", True):
             continue
         x, y, w, h = item["rect"]
         color = "#ff846a" if item["name"] in flagged else "#56dbbf"

@@ -20,3 +20,9 @@ Avant une opération Studio, vérifier la cible autorisée, son PlaceId réel et
 [measure.luau](measure.luau) reçoit une table de rôles vers des listes de Sound de test déjà présents. Le résultat fournit roles après chargement. Joindre les seuils séparément. La fonction ne lance aucune lecture et n’écrit aucune instance. Les formats d’identifiants autres que rbxassetid:// suivi de chiffres demandent une vérification manuelle.
 
 Pour la rotation, [rotation.luau](rotation.luau) renvoie un sélecteur par rôle, avec une source aléatoire fournie par le jeu.
+
+## Couverture des actions
+
+`python3 -IB scripts/check.py < actions.json` compare un [inventaire des actions](../actions.json) à la banque filtrée. Partir des parcours du jeu, puis distinguer variantes et conditions de déclenchement (réussite, refus, rareté, option audio). Décrire chaque retour attendu par un name unique et un role. Écarter les silences intentionnels en les documentant séparément. Utiliser les Sound ou AudioPlayer déjà sélectionnés avec measure.luau, après chargement et sans les lancer. Relever IsLoaded ou IsReady et TimeLength.
+
+Choisir observation selon la preuve disponible. unknown indique un point à vérifier, unwired une liaison absente confirmée, wired une liaison lue dans le code, triggered un déclenchement observé, heard une écoute effective et silent une absence de son confirmée dans les conditions attendues. coverage distingue ces observations des rôles absents, inutilisables ou muets dans le mix déclaré. needsListening liste les actions sans écoute positive. Un rôle présent et une liaison connue ne garantissent pas un son audible. Tester aussi le routage, la distance et la concurrence des voix. Maintenir les préférences et le volume du joueur.

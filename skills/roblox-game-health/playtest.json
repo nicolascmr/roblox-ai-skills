@@ -1,0 +1,31 @@
+{
+  "mode": "simulation",
+  "format": "desktop",
+  "steps": [
+    "start",
+    "collect",
+    "return",
+    "equip"
+  ],
+  "targetSeconds": 60,
+  "trials": [
+    {
+      "seconds": [
+        4,
+        15,
+        28,
+        45
+      ],
+      "assisted": false,
+      "outcome": "completed"
+    },
+    {
+      "seconds": [
+        3,
+        17
+      ],
+      "assisted": false,
+      "outcome": "interrupted"
+    }
+  ]
+}

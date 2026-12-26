@@ -1,9 +1,9 @@
 ---
 name: roblox-map
-description: "Trajectoires et obstacles Roblox, volumes balayés, accès, rayons et visibilité."
+description: "Trajectoires et obstacles Roblox, comparaison de gabarits de véhicules, volumes balayés, accès et visibilité."
 ---
 
-Applique les consignes du jeu et docs/ROBLOX_SKILLS.md si présent. Utilise le gabarit physique réel et les obstacles filtrés par le jeu. Contrôle les poses et les intervalles en mouvement. --svg trace le plan XZ.
+Applique les consignes du jeu et docs/ROBLOX_SKILLS.md si présent. Utilise le gabarit physique réel et les obstacles filtrés par le jeu. Contrôle les poses et les intervalles en mouvement. --svg trace le plan XZ. Pour plusieurs tailles, utilise vehicles et compare les obstacles par gabarit.
 
 Contrôle facultatif depuis le dossier du skill
 

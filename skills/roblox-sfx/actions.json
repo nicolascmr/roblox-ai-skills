@@ -1,0 +1,24 @@
+{
+  "maxSeconds": 1,
+  "roles": {
+    "collect": [
+      {
+        "id": "100",
+        "loaded": true,
+        "seconds": 0.5
+      }
+    ]
+  },
+  "actions": [
+    {
+      "name": "pickup",
+      "role": "collect",
+      "observation": "wired"
+    },
+    {
+      "name": "bonus",
+      "role": "collect",
+      "observation": "heard"
+    }
+  ]
+}

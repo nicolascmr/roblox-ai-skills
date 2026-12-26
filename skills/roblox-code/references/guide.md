@@ -29,3 +29,11 @@ printf '%s' '{"strict":true,"registry":"shared/Network/Remotes.luau"}' | python3
 ```
 
 Le chemin du registre est relatif au répertoire demandé et propre au projet. Passer {} pour le seul contrôle de placement. Le contrôle ne lit aucun chemin fourni dans les données JSON. Séparer les constats concernant les bibliothèques tierces des erreurs dans les modules du jeu. Ne pas réécrire les dépendances.
+
+## Comparaison client et serveur
+
+`python3 -IB scripts/decisions.py < decisions.json` compare des observations. Remplacer les [cas synthétiques](../decisions.json) par les résultats du même scénario sur deux exécutions isolées avec le même état initial. Identifier le cas par un alias. Tirer expected du contrat du projet, indépendamment des deux implémentations. client et server indiquent l'acceptation finale, true ou false. Utiliser null si une décision n'a pas été observée. Si une validation locale bloque le test, exercer le validateur serveur via un test unitaire autorisé avec données fictives. Ne jamais supposer la réponse.
+
+Mesurer changed sur l'état métier avant et après. Un refus suppose une absence de mutation par défaut. Spécifier expectedChange sur les acceptations, par exemple false pour un rejeu idempotent. Si une mutation est attendue ou interdite, son absence de mesure est signalée. Un accord entre deux décisions erronées reste un défaut. Distinguer brouillon temporaire et validation finale.
+
+Si le jeu exige un assemblage connecté, tester contact par face, chaîne indirecte, coin seul, suppression d'un support, pièce isolée, puis comparer dimensions de collision et progression. Réutiliser la grille de cas pour les bornes, achats ou déblocages du projet. Les tests de données restent hors production.

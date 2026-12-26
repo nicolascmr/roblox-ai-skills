@@ -306,6 +306,39 @@ def blocks(d):
 
 
 def report(d):
+    if "vehicles" not in d:
+        return route(d, 500000)
+    check("size" not in d, "choose size or vehicles")
+    fleet = rows(d["vehicles"], 24)
+    results = {}
+    failed = []
+    for spec in fleet:
+        name = label(spec["name"])
+        check(
+            name not in results and set(spec) <= {"name", "size", "padding", "offsetY"},
+            "vehicle spec",
+        )
+        offset = number(spec.get("offsetY", 0), -100000)
+        path = [
+            [x, number(y, -(10**12)) + offset, z, yaw]
+            for x, y, z, yaw in rows(d["path"], 2000)
+        ]
+        cfg = dict(
+            d,
+            path=path,
+            size=spec["size"],
+            padding=spec.get("padding", d.get("padding")),
+        )
+        result = route(cfg, 500000 // len(fleet))
+        results[name] = dict(
+            result, size=cfg["size"], padding=cfg["padding"], offsetY=offset
+        )
+        if result["issues"]:
+            failed.append(name)
+    return {"vehicles": results, "issues": failed}
+
+
+def route(d, budget):
     pad = number(d["padding"])
     w, h, length = vector(d["size"], 0.001)
     size = w + 2 * pad, h, length + 2 * pad
@@ -330,7 +363,7 @@ def report(d):
         turn = (car.yaw - prev.yaw + 180) % 360 - 180
         n = max(1, math.ceil(abs(turn) / number(d.get("yawStep", 3), 0.25, 45)))
         steps += n * max(1, len(obs))
-        check(steps <= 500000, "split trajectory")
+        check(steps <= budget, "split trajectory")
         # At most this displacement from the midpoint rotation over this interval.
         extra = 2 * radius * math.sin(math.radians(abs(turn) / n) / 4)
         envelope = (size[0] + 2 * extra, h, size[2] + 2 * extra)

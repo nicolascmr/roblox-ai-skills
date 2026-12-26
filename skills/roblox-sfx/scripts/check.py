@@ -38,7 +38,12 @@ MODES = {}
 def report(d):
     bank, rejected, mix, rotation = {}, {}, {}, {}
     issues = []
-    check(type(d["roles"]) is dict and 0 < len(d["roles"]) <= 200, "roles")
+    check(
+        type(d["roles"]) is dict
+        and len(d["roles"]) <= 200
+        and (d["roles"] or "actions" in d),
+        "roles",
+    )
     for role, sounds in d["roles"].items():
         check(re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{0,62}", role), "role")
         cfg = d.get("rules", {}).get(role, {})
@@ -48,7 +53,7 @@ def report(d):
         takes = count(cfg.get("takes", 500), needed, 500)
         keep = {}
         rejected[role] = []
-        for s in rows(sounds):
+        for s in [] if "actions" in d and sounds == [] else rows(sounds):
             ident = s["id"]
             check(re.fullmatch(r"[1-9][0-9]{0,18}", ident), "asset id")
             length = number(s["seconds"])
@@ -79,7 +84,38 @@ def report(d):
             voices=count(cfg.get("voices", 4), 1, 64),
         )
         rotation[role] = (valid * 2)[:10]
-    return dict(bank=bank, mix=mix, rejected=rejected, rotation=rotation, issues=issues)
+    result = dict(
+        bank=bank, mix=mix, rejected=rejected, rotation=rotation, issues=issues
+    )
+    if "actions" in d:
+        coverage = {}
+        for action in rows(d["actions"]):
+            name = label(action["name"])
+            check(name not in coverage, "duplicate action")
+            role = label(action["role"])
+            observation = action.get("observation", "unknown")
+            check(
+                observation
+                in ("unknown", "unwired", "wired", "triggered", "heard", "silent"),
+                "observation",
+            )
+            reason = None
+            if role not in bank:
+                reason = "missing role"
+            elif not bank[role]:
+                reason = "no usable variant"
+            elif mix[role]["volume"] == 0:
+                reason = "muted role"
+            elif observation in ("unwired", "silent", "unknown"):
+                reason = observation
+            coverage[name] = dict(role=role, observation=observation, gap=reason)
+            if reason:
+                issues.append([name, reason])
+        result["coverage"] = coverage
+        result["needsListening"] = [
+            name for name, c in coverage.items() if c["observation"] != "heard"
+        ]
+    return result
 
 
 def export(d, result):

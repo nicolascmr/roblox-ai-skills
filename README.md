@@ -1,8 +1,21 @@
-# Roblox V2 • Codex et Claude Code
+# Roblox V2.1 • Codex et Claude Code
 
 Treize skills en français pour plusieurs jeux, avec des contrôles locaux sans clé ni service distant. Adaptation de [SyphoDev](https://www.youtube.com/@SyphoDev) à partir de [roblox-ai-skills, cf6891a](https://github.com/SyphoDev-yt/roblox-ai-skills/tree/cf6891a952c9dff7c6d102fc4fcedac8947bb90c). Voir [licence](LICENSE.txt), [mentions tierces](THIRD_PARTY_NOTICES.txt) et [périmètre de sécurité](SECURITY.md).
 
-## V2 · choisir un outil
+## V2.1 · contrôles à la demande
+
+Les treize noms et les commandes V2 restent utilisables. Six skills proposent des contrôles supplémentaires. Les guides expliquent comment relever les observations. Depuis le dossier du skill, exécuter `python3 -IB` suivi de la commande de la dernière colonne.
+
+| Skill | Contrôle | Exemple synthétique |
+|---|---|---|
+| roblox-ui | Associer les extensions tactiles et isoler les interfaces 3D | `scripts/check.py < targets.json` |
+| roblox-code | Comparer les décisions client et serveur au contrat, y compris les mutations | `scripts/decisions.py < decisions.json` |
+| roblox-map | Parcourir un même trajet avec plusieurs volumes de collision | `scripts/check.py < vehicles.json` |
+| roblox-3d-model | Distinguer les GLB sources et les objets effectivement instanciés | `scripts/inventory.py < inventory.json` |
+| roblox-game-health | Compter les étapes et chronométrer des essais anonymes sans télémétrie | `scripts/playtest.py < playtest.json` |
+| roblox-sfx | Comparer les sons attendus, déclenchés et entendus par action | `scripts/check.py < actions.json` |
+
+## Choisir un outil
 
 Utiliser par exemple `$roblox-ui` dans Codex ou `/roblox-ui` dans Claude Code. Les demandes en langage naturel restent possibles. Le nom et le résumé servent à la découverte. Le SKILL.md oriente vers la commande pertinente et un guide séparé. Aucun modèle, ID ou budget n’est lié à un jeu.
 
@@ -37,7 +50,7 @@ Ouvrir preview.html dans un navigateur local avec ses scripts et sa feuille de s
 
 ## Vérification
 
-Depuis la racine d’une révision revue, lancer `python3 -IB verify.py`. Ajouter --extras avec NumPy et Pillow. Ajouter --compiler suivi du chemin absolu de luau-compile pour vérifier les six sources générées et fournies. Blender et l’affichage du navigateur sont des tests distincts. Aucune dépendance n’est installée par ces commandes.
+Depuis la racine d’une révision revue, lancer `python3 -IB verify.py`. Ajouter --extras avec NumPy et Pillow. Ajouter --compiler suivi du chemin absolu de luau-compile pour vérifier les sept sources générées et fournies. Pour tester les trois collecteurs avec des doublures hors Studio, lancer `luau tests/measurements.luau` avec le CLI Luau. Blender et l’affichage du navigateur sont des tests distincts. Aucune dépendance n’est installée par ces commandes.
 
 ## Installation globale sur macOS ou Linux
 

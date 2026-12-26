@@ -1,0 +1,27 @@
+{
+  "cases": [
+    {
+      "name": "valid",
+      "expected": true,
+      "client": true,
+      "server": true,
+      "changed": true,
+      "expectedChange": true
+    },
+    {
+      "name": "invalid",
+      "expected": false,
+      "client": false,
+      "server": false,
+      "changed": false
+    },
+    {
+      "name": "replay",
+      "expected": true,
+      "client": true,
+      "server": true,
+      "expectedChange": false,
+      "changed": false
+    }
+  ]
+}

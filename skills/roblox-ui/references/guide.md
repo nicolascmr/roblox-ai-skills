@@ -22,3 +22,11 @@ Avant une opération Studio, vérifier la cible autorisée, son PlaceId réel et
 ## Mesures facultatives côté client
 
 La fonction locale [measure.luau](measure.luau) prend un tableau de sélections contenant key (alias technique unique), object (référence GuiObject) et éventuellement background. L’utiliser dans un contexte de test client autorisé, sans installer de script permanent. Copier le tableau renvoyé dans items et joindre safe, gap et minTouch observés. Compléter les mesures de clipping, zones tactiles personnalisées et marges. La visibilité des ancêtres et les propriétés de contrôle ne prouvent pas le blocage des événements. Rejouer les gestes, y compris pendant une transition.
+
+## Cibles étendues et interfaces 3D
+
+[Exemple](../targets.json) à passer à scripts/check.py. Le relevé Luau marque space, node, parent et touchArea. Les indices sont anonymes et propres à la capture. Inclure les deux boutons, même transparents. Un GuiButton nommé TouchArea actif peut couvrir un unique bouton actif frère ou parent sur la même couche et du même côté de la modale. Le contrôle exige un recouvrement complet et une extension sans découpe connue. Si le thème utilise un autre nom, renseigner extends sur l'extension avec l'alias exact du bouton après vérification de leur action commune. Pour désactiver une association déduite, mettre touchArea à false.
+
+Relire touchPairs avec le contrôleur. Seuls le chevauchement interne et la taille de la petite cible couverte sont neutralisés. L'extension reste comparée au seuil et aux voisins. Un texte tronqué, une action active derrière une modale et une cible masquée restent à vérifier. Les écarts inférieurs à 0,0001 pixel sont traités comme bruit numérique.
+
+Une entrée sans space reste en ScreenGui. Les BillboardGui et SurfaceGui sont listés dans worldExcluded et exclus du plan et des calculs HUD. Si checked vaut zéro, aucun HUD n'a été mesuré. Vérifier les enseignes et invites par capture et projection selon la caméra, l'occlusion et la distance. Après changement de périphérique, comparer immédiatement le libellé à PreferredInput avant d'ouvrir un autre menu. Sur tactile, vérifier l'aperçu dès la sélection, avant le premier contact avec la scène.

@@ -434,9 +434,138 @@ def regressions():
     print("V2 regressions OK")
 
 
+def audit_scenarios():
+    def example(skill, name):
+        return json.loads((ROOT / ("roblox-" + skill) / (name + ".json")).read_text())
+
+    def test(skill, data, status=0, script="check", svg=False):
+        path = ROOT / ("roblox-" + skill) / "scripts" / (script + ".py")
+        args = [sys.executable, "-IB", path]
+        if svg:
+            args.append("--svg")
+        out = run(args, json.dumps(data).encode(), status)
+        if status != 2:
+            return ET.fromstring(out) if svg else json.loads(out)
+
+    u = example("ui", "targets")
+    out = test("ui", u)
+    assert out["checked"] == 2 and out["touchPairs"] == {"hit": "button"}
+    assert out["worldExcluded"] == {"prompt": "BillboardGui"}
+    assert "prompt" not in "".join(test("ui", u, svg=True).itertext())
+    button, area, world = u["items"]
+    world.update(space="SurfaceGui", TextFits=False)
+    area.update(parent=2)
+    button.update(node=2)
+    test("ui", u)
+    button.update(TextFits=False)
+    assert test("ui", u, 1)["issues"] == [["button", "text overflow"]]
+    del button["TextFits"]
+    area["active"] = False
+    assert "small target" in str(test("ui", u, 1))
+    area.update(active=True, clip=[380, 14, 66, 54])
+    assert not test("ui", u, 1)["touchPairs"]
+    del area["clip"]
+    u["items"].append(dict(name="next", touch=True, rect=[448, 14, 48, 54]))
+    assert "gap" in str(test("ui", u, 1))
+    u["items"][-1].update(rect=[458.99999, 14, 41, 54], touch=False)
+    test("ui", u)
+    u["items"][-1] = dict(button, name="other")
+    assert not test("ui", u, 1)["touchPairs"]
+    u["items"].pop()
+    area.update(extends="button", touchArea=False, parent=4)
+    test("ui", u)
+    area.update(space="typo")
+    test("ui", u, 2)
+    u = example("ui", "targets")
+    for item in u["items"][:2]:
+        item.update(rect=[375, 14, 80, 54], background=True, group="buy")
+    u["groups"] = [dict(name="buy", within=[375, 14, 80, 54], maxGap=5)]
+    test("ui", u)
+    u["modal"] = True
+    assert "verify background input" in str(test("ui", u, 1))
+
+    d = example("code", "decisions")
+    test("code", d, 0, "decisions")
+    bad = d["cases"][1]
+    bad.update(client=True, server=True, changed=True)
+    flags = test("code", d, 1, "decisions")["cases"]["invalid"]
+    assert len(flags) == 3 and "unexpected mutation" in flags
+    bad.update(server=False)
+    assert "client/server disagreement" in str(test("code", d, 1, "decisions"))
+    bad.update(server=None)
+    assert "server unobserved" in str(test("code", d, 1, "decisions"))
+    bad.update(server=1)
+    test("code", d, 2, "decisions")
+
+    m = example("map", "vehicles")
+    assert test("map", m)["vehicles"]["heavy"]["offsetY"] == 1
+    del m["padding"]
+    for v in m["vehicles"]:
+        v["padding"] = 0
+    test("map", m)
+    m["obstacles"][0]["center"][2] = 5
+    out = test("map", m, 1)
+    assert out["issues"] == ["heavy"] and "crossing" in str(out["vehicles"]["heavy"])
+    test("map", m, 1, svg=True)
+    m["vehicles"].append(m["vehicles"][0])
+    test("map", m, 2)
+
+    a = example("3d-model", "inventory")
+    out = test("3d-model", a, 0, "inventory")
+    assert (
+        out["sourceOnly"] == ["draft"] and out["verifiedImportSourceTriangles"] == 1350
+    )
+    assert out["runtime"]["robots"]["sourceTriangleEstimate"] is None
+    assert out["totals"]["meshParts"] == 6
+    a["limits"]["otherParts"] = 55
+    a["runtime"][1]["expected"] = "mesh"
+    assert len(test("3d-model", a, 1, "inventory")["issues"]) == 2
+    a["runtime"][1]["verifiedImport"] = True
+    test("3d-model", a, 2, "inventory")
+    a = example("3d-model", "inventory")
+    a["sources"] = []
+    a["runtime"].pop(0)
+    del a["runtime"][0]["source"]
+    assert test("3d-model", a, 0, "inventory")["totals"]["otherParts"] == 60
+
+    h = example("game-health", "playtest")
+    assert test("game-health", h, 0, "playtest")["eligible"] == 1
+    done, paused = h["trials"]
+    h["trials"].extend([dict(done, assisted=True), dict(paused, outcome="stopped")])
+    done["seconds"][-1] = 60
+    out = test("game-health", h, 1, "playtest")
+    assert out["eligible"] == 2 and out["completed"] == 1 and out["underTarget"] == 0
+    assert out["funnel"][2]["stoppedBefore"] == 1 and "rate" not in out
+    h["trials"] = [paused]
+    assert test("game-health", h, 1, "playtest")["eligible"] == 0
+    paused.update(seconds=[9, 1])
+    test("game-health", h, 2, "playtest")
+    paused.update(seconds=[], userId=1)
+    test("game-health", h, 2, "playtest")
+
+    s = example("sfx", "actions")
+    assert test("sfx", s)["needsListening"] == ["pickup"]
+    first, second = s["actions"]
+    first.update(role="missing")
+    second.update(observation="silent")
+    out = test("sfx", s, 1)["coverage"]
+    assert out["pickup"]["gap"] == "missing role" and out["bonus"]["gap"] == "silent"
+    s["roles"]["collect"][0]["loaded"] = False
+    assert test("sfx", s, 1)["coverage"]["bonus"]["gap"] == "no usable variant"
+    second.update(observation="typo")
+    test("sfx", s, 2)
+    second.update(observation="wired")
+    s["roles"] = {}
+    assert len(test("sfx", s, 1)["issues"]) == 2
+    s["roles"] = {"collect": []}
+    assert test("sfx", s, 1)["coverage"]["bonus"]["gap"] == "no usable variant"
+    print("V2.1 audit scenarios OK")
+
+
 if __name__ == "__main__":
     if not __debug__:
         sys.exit("Run without -O")
     audit()
     exercise()
     regressions()
+    audit_scenarios()
