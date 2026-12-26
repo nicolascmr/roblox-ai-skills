@@ -1,6 +1,6 @@
 // Orthographic contact sheet, no browser, HTTP, asset loads or Luau exporter.
 "use strict";
-const { World } = require("./sim.cjs");
+const { World } = require("./sim.js");
 const args = process.argv.slice(2).map(Number);
 const [count, speed, life, spread, gravity] = args;
 if (args.length !== 5 || !args.every(Number.isFinite) || !Number.isInteger(count) ||

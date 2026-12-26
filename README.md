@@ -1,30 +1,47 @@
-# Roblox • Codex et Claude Code
+# Roblox V2 • Codex et Claude Code
 
 Treize skills en français pour plusieurs jeux, avec des contrôles locaux sans clé ni service distant. Adaptation de [SyphoDev](https://www.youtube.com/@SyphoDev) à partir de [roblox-ai-skills, cf6891a](https://github.com/SyphoDev-yt/roblox-ai-skills/tree/cf6891a952c9dff7c6d102fc4fcedac8947bb90c). Voir [licence](LICENSE.txt), [mentions tierces](THIRD_PARTY_NOTICES.txt) et [périmètre de sécurité](SECURITY.md).
 
-## Choisir un skill
+## V2 · choisir un outil
 
-Dans Codex, utiliser par exemple `$roblox-ui`. Dans Claude Code, utiliser `/roblox-ui`. La description permet aussi une sélection automatique. Les scripts sont des outils de contrôle, le travail de conception et d'intégration est guidé par chaque SKILL.md.
+Utiliser par exemple `$roblox-ui` dans Codex ou `/roblox-ui` dans Claude Code. Les demandes en langage naturel restent possibles. Le nom et le résumé servent à la découverte. Le SKILL.md oriente vers la commande pertinente et un guide séparé. Aucun modèle, ID ou budget n’est lié à un jeu.
 
-| Skill | Contrôle inclus |
+| Skill et guide | Fonctions disponibles |
 |---|---|
-| [roblox-ui](skills/roblox-ui/SKILL.md) | Rectangles sûrs, marges, chevauchements, cibles tactiles |
-| [roblox-vfx](skills/roblox-vfx/SKILL.md) | Planche SVG déterministe d’une émission |
-| [roblox-sfx](skills/roblox-sfx/SKILL.md) | Filtrage de mesures et banque de variantes |
-| [roblox-3d-model](skills/roblox-3d-model/SKILL.md) | Budget de triangles et URI d'un GLB |
-| [roblox-texture-gen](skills/roblox-texture-gen/SKILL.md) | Choix de l’outil et cohérence de la cible |
-| [roblox-code](skills/roblox-code/SKILL.md) | Appels Luau ambigus |
-| [roblox-map](skills/roblox-map/SKILL.md) | Passage d'un gabarit entre volumes orientés |
-| [roblox-animation](skills/roblox-animation/SKILL.md) | Vitesse angulaire et raccord de boucle |
-| [roblox-cutscene](skills/roblox-cutscene/SKILL.md) | Durée, continuité et rythme des plans |
-| [roblox-liveops](skills/roblox-liveops/SKILL.md) | Simulation déterministe de paliers d’achat |
-| [roblox-game-health](skills/roblox-game-health/SKILL.md) | Taux pondéré et intervalle de Wilson |
-| [roblox-market-research](skills/roblox-market-research/SKILL.md) | Concentration d'un échantillon de jeux |
-| [game-feasibility](skills/game-feasibility/SKILL.md) | Grille pondérée et risques bloquants |
+| [roblox-ui](skills/roblox-ui/references/guide.md) | Mesures Luau, débordements de texte, marges, chevauchements, groupes, modales, schéma SVG, cadre PNG |
+| [roblox-vfx](skills/roblox-vfx/references/guide.md) | [Atelier 3D local](skills/roblox-vfx/preview.html), simulation de bouffées, pics, validation des séquences, flipbooks PNG et tables Luau |
+| [roblox-sfx](skills/roblox-sfx/references/guide.md) | Mesures, tri par rôle, rejets, rotation, volumes et export de banque |
+| [roblox-3d-model](skills/roblox-3d-model/references/guide.md) | Analyse GLB par instance, topologie, couleurs, profil et assemblages Blender animés par lots |
+| [roblox-texture-gen](skills/roblox-texture-gen/references/guide.md) | Diagnostic Image/Decal, SurfaceAppearance, base et variante |
+| [roblox-code](skills/roblox-code/references/guide.md) | Analyse de dossier Luau et Rojo, contrats du projet, conversion de configuration |
+| [roblox-map](skills/roblox-map/references/guide.md) | Volumes balayés, rayons, virages, visibilité et plan SVG |
+| [roblox-animation](skills/roblox-animation/references/guide.md) | Axes et signes, canaux, vitesse de raccord, marqueurs et courbes SVG |
+| [roblox-cutscene](skills/roblox-cutscene/references/guide.md) | Orientation, axe caméra, storyboard, cadence et recalage |
+| [roblox-liveops](skills/roblox-liveops/references/guide.md) | Simulations de progression, profils, échecs, dépenses, contrôle des prix et des étapes |
+| [roblox-game-health](skills/roblox-game-health/references/guide.md) | Cohortes matures, segments, Wilson, comparaison, abandons et quartiles |
+| [roblox-market-research](skills/roblox-market-research/references/guide.md) | Concentration, âge et variantes, changements sur les univers communs |
+| [game-feasibility](skills/game-feasibility/references/guide.md) | Justification des notes, plafonds par risque, comparaison et profil à 17 critères |
+
+## Démarrage
+
+Depuis un dossier de skill, remplacer les exemples synthétiques par les mesures appropriées. Les contrôles Python check.py acceptent du JSON sur stdin. Un code de sortie 1 indique un constat à traiter, 2 une entrée invalide. Les commandes spécialisées ont leur propre format. Les exemples ne constituent jamais une preuve pour un jeu.
+
+```sh
+cd skills/roblox-ui
+python3 -IB scripts/check.py < example.json
+cd ../roblox-vfx
+node scripts/check.cjs < example.json
+```
+
+Ouvrir preview.html dans un navigateur local avec ses scripts et sa feuille de style. Le lien GitHub affiche les sources. Aucune connexion requise pour l’atelier. Utiliser les versions locales de confiance de Node.js 18+ et Python 3.10+. NumPy est nécessaire à measure.py et Pillow à nineslice.py. Blender est facultatif. Les nouvelles entrées obligatoires depuis V1 sont evidence pour game-feasibility, asOf et horizon pour roblox-game-health, day pour roblox-market-research. Les plafonds, seuils et conditions de boucle peuvent modifier les diagnostics.
+
+## Vérification
+
+Depuis la racine d’une révision revue, lancer `python3 -IB verify.py`. Ajouter --extras avec NumPy et Pillow. Ajouter --compiler suivi du chemin absolu de luau-compile pour vérifier les six sources générées et fournies. Blender et l’affichage du navigateur sont des tests distincts. Aucune dépendance n’est installée par ces commandes.
 
 ## Installation globale sur macOS ou Linux
 
-Depuis une révision revue, avec Python 3.10+ et Node.js, vérifier les sources puis exécuter `python3 -IB verify.py`. Le test utilise des données fictives, des processus locaux Python et Node et un dossier temporaire. N’exécuter que depuis un environnement de confiance.
+Après vérification, pour une première installation, utiliser le bloc ci-dessous. Pour une mise à jour, comparer d’abord les copies à leur version d’origine puis déplacer uniquement les 13 dossiers inchangés vers une sauvegarde hors des chemins de découverte. Les liens Claude existants peuvent rester en place si leur cible est identique. Dans ce cas réinstaller uniquement les dossiers Codex, sans relancer le bloc de première installation.
 
 Copier chaque dossier de skills dans ~/.agents/skills, puis créer un lien de même nom dans ~/.claude/skills. Ne remplacer aucun élément existant. Ce bloc pour bash ou zsh s'arrête en cas de conflit.
 

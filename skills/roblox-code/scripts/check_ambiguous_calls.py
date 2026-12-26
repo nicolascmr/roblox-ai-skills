@@ -15,6 +15,7 @@ binding a local (`local model = char :: Model; model:PivotTo(cf)`) or with a lea
     check_ambiguous_calls.py [src_dir ...]      # exit 1 on any finding
     check_ambiguous_calls.py --self-test
 """
+
 from __future__ import annotations
 
 import re
@@ -22,7 +23,9 @@ import sys
 from pathlib import Path
 
 # a previous line ending like this opens a new statement or continues an expression: safe
-SAFE_END = re.compile(r"(\bthen|\bdo|\belse|\bend|\bwhile|\bif|\belseif|\buntil|\brepeat|\breturn|\band|\bor|\bnot|\bin|[=(,{\[+\-*/%^.<>~]|\.\.|function\s*\([^)]*\))\s*$")
+SAFE_END = re.compile(
+    r"(\bthen|\bdo|\belse|\bend|\bwhile|\bif|\belseif|\buntil|\brepeat|\breturn|\band|\bor|\bnot|\bin|[=(,{\[+\-*/%^.<>~]|\.\.|function\s*\([^)]*\))\s*$"
+)
 
 
 def scan(text: str, name: str) -> list[str]:
@@ -33,21 +36,26 @@ def scan(text: str, name: str) -> list[str]:
         if closing:
             if closing not in raw:
                 continue
-            raw = raw.split(closing,1)[1]
+            raw = raw.split(closing, 1)[1]
             closing = None
-        prefix,sep,tail = raw.partition("--")
-        opening = re.match(r"\[(=*)\[",tail)
+        prefix, sep, tail = raw.partition("--")
+        opening = re.match(r"\[(=*)\[", tail)
         if sep and opening and not prefix.strip():
-            closing = "]"+opening[1]+"]"
+            closing = "]" + opening[1] + "]"
             if closing not in tail:
                 continue
-            prefix = tail.split(closing,1)[1]
+            prefix = tail.split(closing, 1)[1]
             closing = None
         line = prefix.rstrip()
         s = line.strip()
         if not s:
             continue
-        if s.startswith("(") and prev and not SAFE_END.search(prev) and not prev.endswith(";"):
+        if (
+            s.startswith("(")
+            and prev
+            and not SAFE_END.search(prev)
+            and not prev.endswith(";")
+        ):
             out.append(f"{name}:{i}: possible ambiguous Luau call")
         prev = s
     return out

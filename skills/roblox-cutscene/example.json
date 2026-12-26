@@ -5,17 +5,66 @@
     {
       "start": 0,
       "end": 18,
-      "beat": "anticipation"
+      "beat": "anticipation",
+      "camera": {
+        "eye": [
+          5,
+          2,
+          3
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "fov": 65
+      },
+      "actors": [
+        {
+          "name": "Lead",
+          "yaw": 0,
+          "deltaXZ": [
+            0,
+            -2
+          ]
+        }
+      ]
     },
     {
       "start": 18,
       "end": 28,
-      "beat": "impact"
+      "beat": "impact",
+      "camera": {
+        "eye": [
+          2,
+          2,
+          4
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "fov": 55
+      }
     },
     {
       "start": 28,
       "end": 66,
-      "beat": "release"
+      "beat": "release",
+      "camera": {
+        "eye": [
+          -1,
+          2,
+          5
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "fov": 45
+      }
     }
   ]
 }

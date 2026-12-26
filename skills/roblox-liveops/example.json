@@ -10,5 +10,42 @@
     30,
     50
   ],
-  "maxRuns": 50
+  "maxRuns": 50,
+  "profiles": [
+    {
+      "name": "casual",
+      "failure": 0.45,
+      "timeFactor": 1.2,
+      "weights": [
+        6,
+        2,
+        1
+      ]
+    },
+    {
+      "name": "expert",
+      "failure": 0.05,
+      "weights": [
+        2,
+        6,
+        1
+      ]
+    }
+  ],
+  "trials": 120,
+  "seed": 82,
+  "requiredEvents": [
+    "join",
+    "goal"
+  ],
+  "events": [
+    "join",
+    "goal"
+  ],
+  "shop": {
+    "slot": 20
+  },
+  "catalog": {
+    "slot": 20
+  }
 }

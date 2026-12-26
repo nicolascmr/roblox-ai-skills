@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier VFX · Roblox</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="scripts/sim.js"></script>
+<script defer src="scripts/recipe.js"></script>
+<script defer src="scripts/editor.js"></script>
+</head>
+<body>
+<header><h1>Atelier VFX</h1><span>Simulation locale · 60 Hz</span></header>
+<main><section>
+<div class="stage"><canvas width="1120" height="760" aria-label="Projection des particules"></canvas><div id="stats"></div></div>
+<div class="row"><button id="play">Lecture</button><input id="frame" aria-label="Instant" type="range" min="0" max="1" step="1"><output id="time"></output></div>
+<div class="row"><label>Rotation <input id="yaw" type="range" min="-180" max="180" value="15"></label><label>Inclinaison <input id="tilt" type="range" min="-88" max="88" value="21"></label><label>Zoom <input id="zoom" type="range" min="1" max="90" value="16"></label></div>
+</section>
+<aside><div class="row"><h2>Émetteurs</h2><select id="preset" aria-label="Recette"><option>Impact</option><option>Fontaine</option><option>Étincelles</option></select></div>
+<textarea aria-label="Recette JSON" id="recipe" spellcheck="false" maxlength="100000"></textarea>
+<div class="row"><button id="apply">Simuler</button><span id="status" role="status"></span></div>
+</aside></main>
+<footer>Modifiez la recette JSON puis cliquez sur Simuler. L’affichage en perspective reste une approximation du moteur. Aucune sauvegarde automatique.</footer>
+</body></html>

@@ -1,7 +1,9 @@
 """Offline check. Pass a JSON object via stdin. See example.json."""
+
 import json
 import math
 import sys
+from dataclasses import dataclass, field
 
 
 def check(ok, reason):
@@ -24,13 +26,22 @@ def rows(items, limit=500):
     return items
 
 
-from dataclasses import dataclass, field
+def label(s):
+    check(
+        type(s) is str and 1 <= len(s) <= 160 and s.isprintable() and s.strip(), "label"
+    )
+    return s
+
+
+MODES = {}
+
 EPS = 1e-6
 
 
 # --------------------------------------------------------------------------
 # vectors (plain tuples; numpy is overkill at this scale and hurts clarity)
 # --------------------------------------------------------------------------
+
 
 def vadd(a, b):
     return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
@@ -62,12 +73,17 @@ def vnorm(a):
 
 
 def vlerp(a, b, t):
-    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+    return (
+        a[0] + (b[0] - a[0]) * t,
+        a[1] + (b[1] - a[1]) * t,
+        a[2] + (b[2] - a[2]) * t,
+    )
 
 
 # --------------------------------------------------------------------------
 # boxes
 # --------------------------------------------------------------------------
+
 
 @dataclass
 class Box:
@@ -82,8 +98,8 @@ class Box:
     # the LOCAL axis the surface rises along: "+x", "-x", "+z" or "-z".
     # `None` means an ordinary box.
     ramp_axis: str | None = None
-    solid: bool = True          # CanCollide
-    visible: bool = True        # Transparency < 1
+    solid: bool = True  # CanCollide
+    visible: bool = True  # Transparency < 1
     roles: list = field(default_factory=list)
     meta: dict = field(default_factory=dict)
 
@@ -110,7 +126,9 @@ class Box:
 
     def to_world(self, p):
         rx, ry, rz = self._basis()
-        return vadd(self.centre, vadd(vadd(vmul(rx, p[0]), vmul(ry, p[1])), vmul(rz, p[2])))
+        return vadd(
+            self.centre, vadd(vadd(vmul(rx, p[0]), vmul(ry, p[1])), vmul(rz, p[2]))
+        )
 
     # -- extents ----------------------------------------------------------
 
@@ -145,9 +163,11 @@ class Box:
     def contains(self, p, pad=0.0) -> bool:
         lx, ly, lz = self.to_local(p)
         hx, hy, hz = self.half
-        inside_box = (abs(lx) <= hx + pad + EPS
-                      and abs(ly) <= hy + pad + EPS
-                      and abs(lz) <= hz + pad + EPS)
+        inside_box = (
+            abs(lx) <= hx + pad + EPS
+            and abs(ly) <= hy + pad + EPS
+            and abs(lz) <= hz + pad + EPS
+        )
         if not inside_box or self.ramp_axis is None:
             return inside_box
         # A WEDGE DOES NOT OCCUPY THE AIR ABOVE ITS SLOPE, and treating it as if
@@ -201,6 +221,7 @@ class Box:
 # overlap
 # --------------------------------------------------------------------------
 
+
 def aabb_overlap(a: Box, b: Box, tol=0.0) -> bool:
     (alo, ahi), (blo, bhi) = a.aabb(), b.aabb()
     for i in range(3):
@@ -243,34 +264,184 @@ def _project_radius(box: Box, axis):
     return hx * abs(vdot(rx, axis)) + hz * abs(vdot(rz, axis))
 
 
+def vector(v, minimum=-100000):
+    check(len(v) == 3, "XYZ")
+    return tuple(number(x, minimum, 100000) for x in v)
+
+
+def sweep(a, end, b):
+    # Slab intervals on all SAT axes. For fixed yaw the intersection
+    # of the five time intervals is exact for linear centre motion.
+    lo, hi = 0.0, 1.0
+    for axis in _sat_axes(a, b) + [(0, 1, 0)]:
+        radius = (
+            a.half[1] + b.half[1]
+            if axis[1]
+            else _project_radius(a, axis) + _project_radius(b, axis)
+        )
+        offset = vdot(vsub(a.centre, b.centre), axis)
+        delta = vdot(vsub(end, a.centre), axis)
+        if abs(delta) < 1e-10:
+            if abs(offset) >= radius:
+                return None
+            continue
+        t1, t2 = sorted(((-radius - offset) / delta, (radius - offset) / delta))
+        lo, hi = max(lo, t1), min(hi, t2)
+        if hi <= lo:
+            return None
+    return lo, hi
+
+
+def blocks(d):
+    check(isinstance(d["obstacles"], list) and len(d["obstacles"]) <= 500, "obstacles")
+    return [
+        Box(
+            str(i),
+            vector(b["center"]),
+            vector(b["size"], 0.001),
+            number(b["yaw"], -360, 360),
+        )
+        for i, b in enumerate(d["obstacles"])
+    ]
+
 
 def report(d):
-    def vector(v,minimum=-100000):
-        check(len(v)==3, "XYZ")
-        return tuple(number(x,minimum,100000) for x in v)
-    padding = number(d["padding"])
-    w,h,l = vector(d["size"],.001)
-    blocks = [Box(str(i),vector(b["center"]),vector(b["size"],.001),number(b["yaw"],-360,360))
-              for i,b in enumerate(rows(d["obstacles"]))]
+    pad = number(d["padding"])
+    w, h, length = vector(d["size"], 0.001)
+    size = w + 2 * pad, h, length + 2 * pad
+    radius = math.hypot(size[0], size[2]) / 2
+    obs = blocks(d)
+    path = [
+        Box("body", vector([x, y, z]), size, number(yaw, -360, 360))
+        for x, y, z, yaw in rows(d["path"], 2000)
+    ]
     issues = []
-    for i,(x,y,z,yaw) in enumerate(rows(d["path"],2000)):
-        car = Box("body",vector([x,y,z]),(w+2*padding,h,l+2*padding),number(yaw,-360,360))
-        for block in blocks:
-            if boxes_overlap(car,block):
-                issues.append([i,block.name])
+    if len(obs) > count(d.get("maxObstacles", 500)):
+        issues.append("obstacle budget")
+    steps = 0
+    for i, car in enumerate(path):
+        for block in obs:
+            if boxes_overlap(car, block):
+                issues.append([i, block.name, "pose"])
                 break
-    return {"sampleCount":len(d["path"]),"issues":issues}
+        if not i:
+            continue
+        prev = path[i - 1]
+        turn = (car.yaw - prev.yaw + 180) % 360 - 180
+        n = max(1, math.ceil(abs(turn) / number(d.get("yawStep", 3), 0.25, 45)))
+        steps += n * max(1, len(obs))
+        check(steps <= 500000, "split trajectory")
+        # At most this displacement from the midpoint rotation over this interval.
+        extra = 2 * radius * math.sin(math.radians(abs(turn) / n) / 4)
+        envelope = (size[0] + 2 * extra, h, size[2] + 2 * extra)
+        for j in range(n):
+            start = vlerp(prev.centre, car.centre, j / n)
+            end = vlerp(prev.centre, car.centre, (j + 1) / n)
+            moving = Box("envelope", start, envelope, prev.yaw + turn * (j + 0.5) / n)
+            for block in obs:
+                hit = sweep(moving, end, block)
+                if hit:
+                    t = (j + sum(hit) / 2) / n
+                    candidate = Box(
+                        "sample",
+                        vlerp(prev.centre, car.centre, t),
+                        size,
+                        prev.yaw + turn * t,
+                    )
+                    state = (
+                        "crossing"
+                        if boxes_overlap(candidate, block)
+                        else "possible during turn"
+                    )
+                    issues.append([i - 1, block.name, state, round(t, 6)])
+                    break
+            else:
+                continue
+            break
+    rays = []
+    for r in d.get("rays", []):
+        check(len(rays) < 250, "ray budget")
+        start, end = vector(r["from"]), vector(r["to"])
+        length = vdist(start, end)
+        check(length > 0, "zero length ray")
+        hits = []
+        for block in obs:
+            # Tiny box approximates a segment, including grazing contacts.
+            hit = sweep(Box("point", start, (1e-7,) * 3), end, block)
+            if hit:
+                hits.append((hit[0] * length, block.name))
+        rays.append(min(hits) if hits else None)
+        if "clear" in r and r["clear"] != bool(not hits):
+            issues.append(["ray", len(rays) - 1, "unexpected visibility"])
+    return {
+        "sampleCount": len(path),
+        "distance": sum(vdist(p.centre, q.centre) for p, q in zip(path, path[1:])),
+        "rays": rays,
+        "issues": issues,
+    }
+
+
+def plan(d, result):
+    shapes = []
+    for b in blocks(d):
+        shapes.append(
+            [
+                b.to_world((i * b.half[0], 0, j * b.half[2]))
+                for i, j in [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+            ]
+        )
+    shapes.append([p[:3] for p in d["path"]])
+    xs, ys = zip(*[(p[0], p[2]) for g in shapes for p in g])
+    view = (
+        f"{min(xs) - 4} {min(ys) - 4} {max(xs) - min(xs) + 8} {max(ys) - min(ys) + 8}"
+    )
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view}">']
+    for i, g in enumerate(shapes):
+        points = " ".join(f"{p[0]},{p[2]}" for p in g)
+        if i < len(shapes) - 1:
+            svg.append(f'<polygon points="{points}" fill="#536782"/>')
+        else:
+            c = "#d83c4b" if result["issues"] else "#009876"
+            svg.append(
+                f'<polyline points="{points}" fill="none" stroke="{c}" stroke-width=".35"/>'
+            )
+    return "".join(svg) + "</svg>"
+
+
+MODES["--svg"] = plan
+
+
+def unique(pairs):
+    result = dict(pairs)
+    check(len(result) == len(pairs), "duplicate key")
+    return result
 
 
 try:
     raw = sys.stdin.buffer.read(1_000_001)
     check(len(raw) <= 1_000_000, "input over 1 MB")
-    data = json.loads(raw)
+    data = json.loads(
+        raw,
+        object_pairs_hook=unique,
+        parse_constant=lambda _: check(False, "non-finite number"),
+    )
     check(type(data) is dict, "expected object")
     result = report(data)
-    print(json.dumps(result, indent=2, allow_nan=False))
+    if len(sys.argv) > 1:
+        check(len(sys.argv) == 2 and sys.argv[1] in MODES, "unknown mode")
+        print(MODES[sys.argv[1]](data, result))
+    else:
+        print(json.dumps(result, indent=2, allow_nan=False))
     if result.get("issues"):
         sys.exit(1)
-except (ValueError, KeyError, TypeError, ArithmeticError, RecursionError, AttributeError) as error:
+except (
+    ValueError,
+    KeyError,
+    TypeError,
+    ArithmeticError,
+    RecursionError,
+    AttributeError,
+    IndexError,
+) as error:
     print("Invalid input:", ascii(str(error)[:150]), file=sys.stderr)
     sys.exit(2)

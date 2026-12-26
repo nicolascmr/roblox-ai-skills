@@ -11,5 +11,17 @@
     "money": 5,
     "risk": 5
   },
-  "blockers": []
+  "blockers": [],
+  "evidence": {
+    "demand": "Test fictif de demande",
+    "room": "Deux voisins fictifs",
+    "first_minutes": "Premier objectif à 90 s",
+    "return_hook": "Retour supposé",
+    "cold_start": "Essai solo",
+    "depth": "Deux branches",
+    "scope": "Prototype court",
+    "discovery": "Promesse comprise",
+    "money": "Prix simulé",
+    "risk": "Risques listés"
+  }
 }

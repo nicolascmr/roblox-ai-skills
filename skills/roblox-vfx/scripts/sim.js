@@ -1133,5 +1133,6 @@
   SIM.flipFrames = flipFrames;
   SIM.descendants = descendants;
 
+  root.VFXSIM = SIM;
   if (typeof module !== "undefined" && module.exports) module.exports = SIM;
 })(typeof window !== "undefined" ? window : globalThis);

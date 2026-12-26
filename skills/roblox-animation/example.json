@@ -13,10 +13,24 @@
       ]
     },
     {
+      "t": 0.08,
+      "angles": [
+        0,
+        5
+      ]
+    },
+    {
       "t": 0.4,
       "angles": [
         32,
         -2
+      ]
+    },
+    {
+      "t": 0.72,
+      "angles": [
+        0,
+        5
       ]
     },
     {
@@ -27,5 +41,18 @@
       ]
     }
   ],
-  "peakDegPerSec": 120
+  "peakDegPerSec": 120,
+  "markers": [
+    {
+      "t": 0.4,
+      "name": "hit"
+    }
+  ],
+  "requiredMarkers": [
+    "hit"
+  ],
+  "axes": [
+    1,
+    -2
+  ]
 }

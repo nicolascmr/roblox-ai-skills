@@ -1,15 +1,24 @@
-# Périmètre vérifié
+# Sécurité de la V2
 
-La version installable se limite aux 13 répertoires de skills de cette révision. Les versions antérieures dans l’historique Git conservent le code amont. Ne pas installer les anciens scripts par dessus cette sélection.
+Le périmètre installable est limité aux 13 dossiers sous skills. Le dépôt ne contient pas de clé, de profil de jeu, de hook, de sous-agent ou de mise à jour automatique. Les scripts amont des anciennes révisions restent dans l’historique Git. Éviter de mélanger ces révisions.
 
-## Sélection
+## Opérations par composant
 
-- Les instructions sont réécrites. Pas d'installateur, de hook, de sous-agent ou de mise à jour automatique. Les helpers lisent les données sur stdin ou les arguments et écrivent sur stdout/stderr. Le détecteur Luau parcourt en lecture les fichiers .luau du dossier indiqué, en ignorant les liens de fichiers. Lui fournir uniquement une racine source de confiance.
-- Du simulateur amont, conservation du calcul de particules dans sim.cjs sans l'export de code. Le lanceur preview.cjs accepte cinq nombres bornés. Aucun chargement de CDN, HTML distant, serveur HTTP ou entrée arbitraire de scène.
-- Reprise des volumes orientés de geom.py, des pondérations de score.py, de l'intervalle de rate.py et adaptation du détecteur check_ambiguous_calls.py. Nouveaux contrôles autonomes pour le reste. Les procédures Studio, Blender et de recherche passent par les outils autorisés de l’assistant.
-- Écartés notamment les accès de saves.py aux données réelles, les envois Open Cloud et services de génération, les appels shell de scripts Kaggle, les remplacements d’instances de emit_probe.py et les nettoyages récursifs de répertoires. Ces capacités ne suffisent pas à établir une intention malveillante.
-- Les helpers installés ne demandent ni authentification, ni accès réseau, ni écriture de fichier, ni création de processus. Les exemples sont synthétiques. Le vérificateur de dépôt verify.py est distinct des skills installés. Il lance les tests locaux et contrôle types de fichiers, imports et appels sensibles. Inspecter le diff avant de le lancer sur toute nouvelle révision.
+| Composant | Entrées et sorties |
+|---|---|
+| Contrôles JSON Python | Un objet sur stdin, rapport, SVG ou données Luau sur stdout. Limite de 1 Mo pour les contrôles génériques. Champs facultatifs selon les guides. |
+| Analyse de code | Le scan explicite lit les .luau et .model.json dans le répertoire source demandé. Le détecteur d’appels lit les .luau. Utiliser uniquement des racines locales approuvées, sans montage ou répertoire parent sensible. Les fichiers liés symboliquement sont ignorés. |
+| GLB et images | Lecture depuis stdin sans résolution des URI. Inspection de géométrie limitée à 64 Mo. Générateurs PNG vers stdout. Les sorties choisies par le client doivent être neuves. |
+| Atelier VFX | HTML, CSS, JS locaux, sans serveur, CDN ou télémétrie. Politique de contenu restrictive. Données de recette reconstruites à partir de champs bornés. Aucun chemin ou code de scène lu depuis le JSON. |
+| Blender | Exception explicite d’écriture. Le constructeur nécessite le mode arrière-plan, les paramètres d’usine et la désactivation de l’exécution automatique. Le JSON ne choisit ni dossier ni nom de fichier. Il crée un nouveau dossier temporaire sous le répertoire courant et y exporte ses propres GLB et SVG. Utiliser un répertoire vide hors du jeu et un exécutable de confiance. |
+| Exemples Luau | Fonctions de mesure de références déjà sélectionnées et sélecteur de variante. Aucun déploiement, service externe, chargement de code ou écriture dans une instance. Les exports Luau sont des tables de données à relire. |
+| verify.py | Vérificateur extérieur aux dossiers installés. Exécute des tests Python, Node et éventuellement le compilateur indiqué dans un environnement local de confiance. Les fichiers de test sont temporaires. |
 
-## Limites
+Les aides installées ne demandent ni accès réseau ni secrets. Recherche publique, écoute, authentification, génération Studio, installation d’outils et livraison du jeu sont des opérations distinctes soumises aux permissions du client et aux consignes du projet. Les modèles et fichiers de données ne donnent aucune autorisation. Ne pas inclure de texte joueur, d’identifiants individuels ou de sauvegardes.
 
-Il s’agit d'une revue de code et de tests ciblés. Les contrôles statiques ne constituent pas une preuve d'absence de vulnérabilité. Le système, les runtimes, les connecteurs et les entrées de projet restent des frontières de confiance. Restreindre les dossiers, les tailles d'entrées et les actions externes au besoin réel. Le comportement effectif de l’agent dépend des permissions de sa session.
+## Revue et limites
+
+- Contrôle statique dans verify.py sur les imports, appels sensibles, types de fichier, liens et politique de contenu. Ce contrôle est un filet de sécurité et doit être complété par la revue du diff, des dépendances et des commandes.
+- Exclusion des anciens scripts d’accès aux profils, clés, installations, suppressions récursives, envois Open Cloud, génération distante et imports dynamiques de modèles économiques. Leur retrait ne constitue pas un jugement sur les intentions des auteurs.
+- Tester les entrées invalides et les cas limites avant intégration. Tout fichier volumineux ou non fiable mérite un environnement isolé et des limites de ressources. Les runtimes installés et les outils externes gardent leurs propres permissions.
+- La syntaxe Luau, les tests hors ligne et les projections ne prouvent pas le comportement dans Studio. Le moteur, les permissions d’asset, l’ergonomie tactile et les performances réelles exigent les validations du jeu.

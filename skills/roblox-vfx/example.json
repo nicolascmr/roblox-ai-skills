@@ -1,0 +1,7 @@
+{
+  "seed": 71, "budget": 160,
+  "emitters": [
+    {"at": 0, "count": 72, "speed": 28, "life": 0.9, "spread": 165, "gravity": 24, "size": [[0,0.07],[0.12,0.36],[1,0]], "color": [[0,"#fff9ce"],[0.4,"#ff9b48"],[1,"#e54832"]]},
+    {"at": 0.11, "count": 26, "speed": 11, "life": 1.12, "spread": 125, "gravity": -4, "size": [[0,0.05],[0.4,0.65],[1,0.1]], "color": [[0,"#8efffd"],[1,"#3586e8"]]}
+  ]
+}

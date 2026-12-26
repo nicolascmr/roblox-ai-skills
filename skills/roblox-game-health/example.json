@@ -10,5 +10,39 @@
       "eligible": 50,
       "returned": 5
     }
+  ],
+  "asOf": "2026-01-15",
+  "horizon": 7,
+  "minimum": 100,
+  "before": [
+    {
+      "day": "2025-12-01",
+      "eligible": 90,
+      "returned": 15
+    }
+  ],
+  "funnel": [
+    {
+      "step": "join",
+      "users": 150
+    },
+    {
+      "step": "firstObjective",
+      "users": 120
+    },
+    {
+      "step": "secondSession",
+      "users": 30
+    }
+  ],
+  "economy": [
+    [
+      0,
+      50
+    ],
+    [
+      30,
+      100
+    ]
   ]
 }
