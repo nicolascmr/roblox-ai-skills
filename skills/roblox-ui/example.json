@@ -1,0 +1,41 @@
+{
+  "safe": [
+    12,
+    10,
+    820,
+    365
+  ],
+  "gap": 6,
+  "minTouch": 44,
+  "items": [
+    {
+      "name": "banner",
+      "rect": [
+        120,
+        18,
+        280,
+        42
+      ]
+    },
+    {
+      "name": "action",
+      "rect": [
+        710,
+        290,
+        72,
+        48
+      ],
+      "touch": true
+    },
+    {
+      "name": "stick",
+      "rect": [
+        22,
+        230,
+        110,
+        110
+      ],
+      "touch": true
+    }
+  ]
+}

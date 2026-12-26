@@ -1,0 +1,31 @@
+{
+  "loop": true,
+  "joints": [
+    "Arm",
+    "Head"
+  ],
+  "keys": [
+    {
+      "t": 0,
+      "angles": [
+        0,
+        5
+      ]
+    },
+    {
+      "t": 0.4,
+      "angles": [
+        32,
+        -2
+      ]
+    },
+    {
+      "t": 0.8,
+      "angles": [
+        0,
+        5
+      ]
+    }
+  ],
+  "peakDegPerSec": 120
+}

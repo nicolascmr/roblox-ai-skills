@@ -1,0 +1,8 @@
+{
+  "target": "MeshPart",
+  "source": "image",
+  "assetType": "Image",
+  "width": 1024,
+  "height": 512,
+  "maxEdge": 1024
+}

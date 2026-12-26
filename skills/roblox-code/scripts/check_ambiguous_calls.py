@@ -27,13 +27,28 @@ SAFE_END = re.compile(r"(\bthen|\bdo|\belse|\bend|\bwhile|\bif|\belseif|\buntil|
 
 def scan(text: str, name: str) -> list[str]:
     out, prev = [], ""
+    # Match the Luau long-comment delimiter including optional equal signs.
+    closing = None
     for i, raw in enumerate(text.splitlines(), 1):
-        line = raw.split("--", 1)[0].rstrip() if not raw.lstrip().startswith("--[") else ""
+        if closing:
+            if closing not in raw:
+                continue
+            raw = raw.split(closing,1)[1]
+            closing = None
+        prefix,sep,tail = raw.partition("--")
+        opening = re.match(r"\[(=*)\[",tail)
+        if sep and opening and not prefix.strip():
+            closing = "]"+opening[1]+"]"
+            if closing not in tail:
+                continue
+            prefix = tail.split(closing,1)[1]
+            closing = None
+        line = prefix.rstrip()
         s = line.strip()
         if not s:
             continue
         if s.startswith("(") and prev and not SAFE_END.search(prev) and not prev.endswith(";"):
-            out.append(f"{name}:{i}: line starts with '(' after '{prev[-40:]}' - Luau reads it as a call")
+            out.append(f"{name}:{i}: possible ambiguous Luau call")
         prev = s
     return out
 
@@ -51,9 +66,18 @@ def main() -> int:
         return self_test()
     roots = [Path(a) for a in sys.argv[1:]] or [Path("src")]
     found = []
+    checked = 0
     for root in roots:
+        if root.is_symlink() or not root.is_dir():
+            return 2
         for f in sorted(root.rglob("*.luau")):
+            if f.is_symlink() or not f.is_file():
+                continue
+            checked += 1
             found += scan(f.read_text(encoding="utf-8", errors="replace"), str(f))
+    if not checked:
+        return 2
+    print(f"{checked} files checked")
     for x in found:
         print(x)
     print(f"{len(found)} ambiguous call(s)")

@@ -1,0 +1,18 @@
+{
+  "roles": {
+    "pickup": [
+      {
+        "id": "100",
+        "loaded": true,
+        "seconds": 0.32
+      },
+      {
+        "id": "101",
+        "loaded": true,
+        "seconds": 0.41
+      }
+    ]
+  },
+  "maxSeconds": 0.5,
+  "minVariants": 2
+}

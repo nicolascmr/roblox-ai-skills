@@ -1,0 +1,14 @@
+{
+  "start": 5,
+  "secondsPerRun": 90,
+  "rewards": [
+    10,
+    20,
+    0
+  ],
+  "prices": [
+    30,
+    50
+  ],
+  "maxRuns": 50
+}

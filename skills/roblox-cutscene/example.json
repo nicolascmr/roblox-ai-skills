@@ -1,0 +1,21 @@
+{
+  "fps": 30,
+  "limitSeconds": 3,
+  "shots": [
+    {
+      "start": 0,
+      "end": 18,
+      "beat": "anticipation"
+    },
+    {
+      "start": 18,
+      "end": 28,
+      "beat": "impact"
+    },
+    {
+      "start": 28,
+      "end": 66,
+      "beat": "release"
+    }
+  ]
+}
