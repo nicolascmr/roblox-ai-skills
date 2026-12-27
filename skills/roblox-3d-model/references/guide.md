@@ -49,4 +49,8 @@ readState(root) lit le registre du jeu et renvoie active, parked ou unknown. Une
 
 - projected compte les modèles dont au moins un centre de pièce non totalement transparente est dans le champ. visibleEstimate demande en plus un rayon libre ou atteignant cette pièce. Vérifier le résultat par capture, notamment pour le streaming, les grandes pièces, les filtres de rayons et les obstacles transparents.
 - compared et comparedParts dénombrent les racines et pièces retrouvées par identité dans les deux relevés. moved et movedParts signalent une translation ou rotation relative au-delà de studs (0,001) ou degrees (0,1). Une pièce nouvelle ne crée aucun déplacement fictif. Une rotation d'un membre suffit pour son modèle. Un aller-retour entre deux captures peut échapper au relevé.
-- Fractionner au-delà de 500 familles, 2 000 racines, 50 000 pièces ou 2 048 rayons. Écarter les sondes au-delà de 15 000 studs. Mesurer les performances à part afin de ne pas confondre le coût du relevé et celui du jeu.
+- Fractionner au-delà de 500 familles, 2 000 racines, 50 000 pièces. Écarter les sondes au-delà de 15 000 studs. Mesurer les performances à part afin de ne pas confondre le coût du relevé et celui du jeu.
+
+## Lots de visibilité
+
+pool.luau conserve les comptages, poses et déplacements des racines parked mais les exclut de projected et visibleEstimate. Laisser unknown lorsque l’état est incertain. Le troisième résultat facultatif fournit rays, batches et outOfRange. Le collecteur cède la main entre lots via task.wait() ou une fonction locale yieldBatch de confiance. Régler raysPerBatch entre 32 et 2 048. La caméra et les modèles peuvent bouger entre lots. Éviter les coupes de caméra, relever la durée de collecte et répéter en cas de transition. Ne pas interpréter les distances hors portée comme des occultations.

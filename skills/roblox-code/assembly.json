@@ -1,0 +1,5 @@
+{
+  "root":"body","contact":"face","baseline":[2,1,2],"maxAreaRatio":1.25,
+  "parts":[{"name":"body","min":[0,0,0],"size":[2,1,2]},
+           {"name":"arm","min":[1,1,0],"size":[1,1,1]}]
+}

@@ -657,7 +657,31 @@ def audit_scenarios():
     t["assisted"] = True
     out = test("game-health", h, 1, "playtest")
     assert out["excludedInterventions"] == 0 and out["excludedAssisted"] == 1
-    print("V2.2 audit scenarios OK")
+    u = example("ui", "switch")
+    out = test("ui", u)
+    assert out["bothDirections"] and out["billboards"]["action"]["captureMismatch"]
+    u["inputSequence"][1]["shown"] = "key"
+    assert test("ui", u, 1)["issues"][0][2] == "stale input hint"
+    u["inputSequence"].pop()
+    assert not test("ui", u, 1)["bothDirections"]
+    del u["billboards"][0]["captures"]["studio_window"]
+    assert test("ui", u, 1)["needsCapture"] == ["action"]
+    h = example("game-health", "events")
+    out = test("game-health", h, 0, "playtest")
+    assert [r["seconds"] for r in out["eventIntervals"]] == [2, .25, 4]
+    h["eventPairs"][1]["end"] = "ready"
+    test("game-health", h, 2, "playtest")
+    a = example("code", "assembly")
+    assert test("code", a, 0, "assembly")["areaRatio"] == 1
+    a["parts"][1]["min"] = [2, 1, 0]
+    assert test("code", a, 1, "assembly")["detached"] == ["arm"]
+    a.update(contact="edge", maxAreaRatio=2)
+    test("code", a, 0, "assembly")
+    a["parts"][1]["min"] = [0, 0, 0]
+    test("code", a, 1, "assembly")
+    a["parts"][1]["size"] = [0, 0, 0]
+    test("code", a, 2, "assembly")
+    print("V2.2 + V2.3 audit scenarios OK")
 
 
 def luau_probes(cli):

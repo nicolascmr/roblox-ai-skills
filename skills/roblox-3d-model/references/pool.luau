@@ -5,7 +5,7 @@ type Snapshot = {[BasePart]: Pose}
 type Options = {
     world: WorldRoot, camera: Camera, params: RaycastParams?,
     stateOf: (Instance) -> string,
-    studs: number?, degrees: number?,
+    studs: number?, degrees: number?, raysPerBatch: number?, yieldBatch: (() -> ())?,
 }
 return function(selection: {[string]: {Instance}}, options: Options, previous: Snapshot?)
     local nextSample: Snapshot = {}
@@ -14,6 +14,9 @@ return function(selection: {[string]: {Instance}}, options: Options, previous: S
     local angle = options.degrees or 0.1
     assert(shift >= 0 and angle >= 0 and angle <= 180, "Invalid thresholds")
     local rootsSeen, partsSeen, rays = 0, 0, 0
+    local budget = options.raysPerBatch or 2048
+    assert(budget >= 32 and budget <= 2048 and budget % 1 == 0, "Invalid ray batch")
+    local batches, totalRays, skipped = 0, 0, 0
     for name, roots in pairs(selection) do
         assert(#rows < 500, "Split families")
         assert(#roots > 0, "Empty family")
@@ -49,14 +52,20 @@ return function(selection: {[string]: {Instance}}, options: Options, previous: S
                         counts.movedParts += 1
                     end
                 end
-                if visible or not obj:IsDescendantOf(options.world) or obj.Transparency >= 1 or obj.LocalTransparencyModifier >= 1 then return end
+                if state == "parked" or visible or not obj:IsDescendantOf(options.world) or obj.Transparency >= 1 or obj.LocalTransparencyModifier >= 1 then return end
                 local point, inFrame = options.camera:WorldToViewportPoint(obj.Position)
                 if not inFrame or point.Z <= 0 then return end
                 projected = true
                 local origin = options.camera.CFrame.Position
                 local line = obj.Position - origin
+                if line.Magnitude > 15000 then skipped += 1 return end
+                if rays == budget then
+                    if options.yieldBatch then options.yieldBatch() else task.wait() end
+                    batches += 1
+                    rays = 0
+                end
                 rays += 1
-                assert(rays <= 2048 and line.Magnitude <= 15000, "Split visibility probes or reduce range")
+                totalRays += 1
                 local hit = options.world:Raycast(origin,line,options.params)
                 if not hit or hit.Instance == obj then visible = true end
             end
@@ -71,5 +80,5 @@ return function(selection: {[string]: {Instance}}, options: Options, previous: S
         table.insert(rows, {name=name, instances=#roots, meshParts=mesh, otherParts=other,
             collidable=collidable, activity=counts})
     end
-    return rows, nextSample
+    return rows, nextSample, {rays=totalRays, batches=batches + (if rays>0 then 1 else 0), outOfRange=skipped}
 end

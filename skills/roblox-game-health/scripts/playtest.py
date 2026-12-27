@@ -48,7 +48,7 @@ def timing(trial, outcome, times):
 
 def report(d):
     check(
-        set(d) <= {"mode", "format", "steps", "trials", "targetSeconds"},
+        set(d) <= {"mode", "format", "steps", "trials", "targetSeconds", "eventPairs"},
         "playtest fields",
     )
     mode = d["mode"]
@@ -62,6 +62,16 @@ def report(d):
     assisted = interrupted = complete = 0
     elapsed = []
     timed = []
+    pairs, intervals = [], []
+    if "eventPairs" in d:
+        for pair in rows(d["eventPairs"], 40):
+            check(type(pair) is dict and set(pair) == {"kind", "start", "end"}, "pair")
+            kind = pair["kind"]
+            check(kind in ("driver", "save", "feedback"), "kind")
+            check(mode == "simulation" or kind != "driver", "simulation only")
+            start, end = steps.index(pair["start"]), steps.index(pair["end"])
+            check(start < end and (kind, start, end) not in pairs, "event order")
+            pairs.append((kind, start, end))
     issues = []
     interventions = 0
     for index, trial in enumerate(trials, 1):
@@ -81,6 +91,10 @@ def report(d):
             (len(times) == len(steps)) == (outcome == "completed"),
             "completion mismatch",
         )
+        for kind, a, b in pairs:
+            duration = times[b] - times[a] if b < len(times) else None
+            intervals.append(dict(trial=index, kind=kind, start=steps[a], end=steps[b],
+                                  seconds=duration))
         if "timing" in trial:
             durations = timing(trial, outcome, times)
             included = (
@@ -125,6 +139,8 @@ def report(d):
         funnel=funnel,
         issues=issues,
     )
+    if pairs:
+        result["eventIntervals"] = intervals
     if timed:
         result.update(timing=timed, excludedInterventions=interventions)
     if complete:

@@ -37,3 +37,7 @@ Le chemin du registre est relatif au répertoire demandé et propre au projet. P
 Mesurer changed sur l'état métier avant et après. Un refus suppose une absence de mutation par défaut. Spécifier expectedChange sur les acceptations, par exemple false pour un rejeu idempotent. Si une mutation est attendue ou interdite, son absence de mesure est signalée. Un accord entre deux décisions erronées reste un défaut. Distinguer brouillon temporaire et validation finale.
 
 Si le jeu exige un assemblage connecté, tester contact par face, chaîne indirecte, coin seul, suppression d'un support, pièce isolée, puis comparer dimensions de collision et progression. Réutiliser la grille de cas pour les bornes, achats ou déblocages du projet. Les tests de données restent hors production.
+
+## Constructions modulaires
+
+`python3 -IB scripts/assembly.py < assembly.json` compare au plus 256 boîtes après rotation dans un même repère. Donner le nom unique de la racine dans root. Chaque pièce a un name, un coin min et une size entière XYZ positive. Utiliser des unités communes. contact accepte face (défaut), edge ou corner selon la règle du projet. Les contacts indirects sont permis. Les chevauchements restent signalés. minimum impose un plancher XYZ au volume englobant. baseline donne les dimensions XYZ de référence. Les rapports comparent la surface XZ et le volume, pièces isolées incluses. maxAreaRatio est facultatif. Vérifier séparément le volume physique effectif et les décisions du serveur.

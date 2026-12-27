@@ -1,0 +1,7 @@
+{
+  "billboards":[{"name":"action","status":"candidate",
+     "captures":{"screen_capture":false,"studio_window":true}}],
+  "inputSequence":[{"input":"keyboard","shown":"key","expected":"key"},
+                   {"input":"touch","shown":"tap","expected":"tap"},
+                   {"input":"keyboard","shown":"key","expected":"key"}]
+}

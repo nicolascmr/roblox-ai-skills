@@ -1,0 +1,8 @@
+{
+  "mode":"simulation","format":"desktop",
+  "steps":["ready","submit","ack","next"],
+  "eventPairs":[{"kind":"driver","start":"ready","end":"submit"},
+                {"kind":"save","start":"submit","end":"ack"},
+                {"kind":"feedback","start":"ack","end":"next"}],
+  "trials":[{"outcome":"completed","assisted":false,"seconds":[10,12,12.25,16.25]}]
+}

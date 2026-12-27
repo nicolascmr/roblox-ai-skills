@@ -146,7 +146,17 @@ def billboard_report(samples):
             number(row["distance"])
         seen = row.get("seen")
         expected = row.get("expected", True)
+        captures = row.get("captures", {})
+        check(type(captures) is dict and set(captures) <= {"screen_capture", "studio_window"}
+              and all(type(v) is bool for v in captures.values()), "capture provenance")
+        if captures:
+            check("seen" not in row, "do not mix legacy and sourced captures")
+            seen = captures.get("studio_window")
         results[name] = dict(status=status, seen=seen, expected=expected)
+        if captures:
+            results[name]["captures"] = captures
+            if len(captures) == 2 and len(set(captures.values())) > 1:
+                results[name]["captureMismatch"] = True
         if seen is not None:
             if seen != expected:
                 issues.append([name, "capture differs from expectation"])
@@ -162,6 +172,22 @@ def billboard_report(samples):
 
 
 def report(d):
+    if "inputSequence" in d:
+        rest = {k: v for k, v in d.items() if k != "inputSequence"}
+        result = report(rest) if rest else {"issues": []}
+        previous, transitions = None, set()
+        for i, sample in enumerate(rows(d["inputSequence"], 120)):
+            mode = sample["input"]
+            check(mode in ("touch", "keyboard"), "input")
+            if previous is not None and previous != mode:
+                transitions.add((previous, mode))
+            previous = mode
+            if label(sample["shown"]) != label(sample["expected"]):
+                result["issues"].append([i + 1, mode, "stale input hint"])
+        result["bothDirections"] = len(transitions) == 2
+        if not result["bothDirections"]:
+            result["issues"].append(["input", "missing reverse transition"])
+        return result
     if "billboards" not in d:
         return hud(d)
     result = billboard_report(d["billboards"])

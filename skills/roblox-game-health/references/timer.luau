@@ -41,6 +41,15 @@ return function(steps: {string}, clock: (() -> number)?)
         table.insert(times,tickClock())
         table.insert(splits,table.clone(total))
     end
+    -- Feed ordered observations from an existing test driver. Repeated polls
+    -- are harmless. No signal connections, background work or simulated input.
+    local function observe(step: string, nextPhase: Phase?): boolean
+        assert(known[step] and not closed, "Unknown step or closed trial")
+        if steps[#times+1] ~= step then return false end
+        mark(step)
+        if nextPhase then setPhase(nextPhase) end
+        return true
+    end
     local function finish(outcome: string, assisted: boolean)
         assert(not closed and type(assisted)=="boolean", "Invalid trial")
         assert(outcome=="completed" or outcome=="stopped" or outcome=="interrupted", "Bad outcome")
@@ -51,5 +60,5 @@ return function(steps: {string}, clock: (() -> number)?)
             timing={splits=splits, total=table.clone(total)}}
         return trial
     end
-    return {setPhase=setPhase, mark=mark, finish=finish}
+    return {setPhase=setPhase, mark=mark, observe=observe, finish=finish}
 end

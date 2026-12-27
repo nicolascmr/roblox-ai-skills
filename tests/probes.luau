@@ -75,4 +75,19 @@ assert(not pcall(pool,{g={a,a}},options))
 local many={}
 for i=1,501 do many[tostring(i)]={part(-1,-1,1)} end
 assert(not pcall(pool,many,options))
+local busy, pauses = {}, 0
+for i=1,70 do busy[i]=part(30,40,5) end
+options.raysPerBatch=32
+options.yieldBatch=function() pauses+=1 end
+b.Transparency=0
+table.insert(busy,b)
+local sampled,_,meta=pool({group=busy},options)
+assert(pauses==2 and meta.batches==3 and meta.rays==70)
+assert(sampled[1].activity.parked==1 and sampled[1].activity.projected==70)
+local observer=makeWatch()
+assert(not observer.observe("two"))
+clock+=1
+assert(observer.observe("one","wait") and not observer.observe("one"))
+clock+=3
+assert(observer.observe("two") and observer.finish("completed",false).timing.total.wait==3)
 print("V2.2 collectors OK")

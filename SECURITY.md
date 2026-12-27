@@ -1,4 +1,4 @@
-# Sécurité de la V2.2
+# Sécurité de la V2.3
 
 Le périmètre installable est limité aux 13 dossiers sous skills. Le dépôt ne contient pas de clé, de profil de jeu, de hook, de sous-agent ou de mise à jour automatique. Les scripts amont des anciennes révisions restent dans l’historique Git. Éviter de mélanger ces révisions.
 

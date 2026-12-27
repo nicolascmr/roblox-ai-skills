@@ -1,6 +1,17 @@
-# Roblox V2.2 • Codex et Claude Code
+# Roblox V2.3 • Codex et Claude Code
 
 Treize skills en français pour plusieurs jeux, avec des contrôles locaux sans clé ni service distant. Adaptation de [SyphoDev](https://www.youtube.com/@SyphoDev) à partir de [roblox-ai-skills, cf6891a](https://github.com/SyphoDev-yt/roblox-ai-skills/tree/cf6891a952c9dff7c6d102fc4fcedac8947bb90c). Voir [licence](LICENSE.txt), [mentions tierces](THIRD_PARTY_NOTICES.txt) et [périmètre de sécurité](SECURITY.md).
+
+## V2.3 · réduire les faux positifs
+
+Les quatre extensions restent facultatives. Depuis le répertoire du skill, exécuter les exemples hors ligne avec Python 3 et les options `-IB`.
+
+| Skill | Contrôle | Exemple |
+|---|---|---|
+| roblox-ui | Origine de la capture et aller-retour entre clavier et tactile | `scripts/check.py < switch.json` |
+| roblox-3d-model | Exclusion des modèles rangés des rayons, lots automatiques | [Relevé](skills/roblox-3d-model/references/guide.md) |
+| roblox-game-health | Intervalles observés entre commande, confirmation et retour visuel | `scripts/playtest.py < events.json` |
+| roblox-code | Continuité des assemblages en grille et variation du volume | `scripts/assembly.py < assembly.json` |
 
 ## V2.2 · comparer calcul et observation
 
